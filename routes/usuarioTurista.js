@@ -11,6 +11,7 @@ export const UsuarioTuristaRouter = (Modelos) => {
   UsuarioTuristaRouter.post('/cambiarContrasena', usuarioTuristaController.cambiarContraseña)
   UsuarioTuristaRouter.post('/actualizarNom', usuarioTuristaController.actualizarNombre)
   UsuarioTuristaRouter.post('/actualizarApe', usuarioTuristaController.actualizarApellido)
+  UsuarioTuristaRouter.post('/actualizarEmail', usuarioTuristaController.actualizarCorreo)
   
   return UsuarioTuristaRouter
 }

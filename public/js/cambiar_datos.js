@@ -11,13 +11,16 @@ document.addEventListener("DOMContentLoaded", function () {
         let nombresTurista = `${turista.Nombre} ${turista.Apellido}`
         let nombreTurista = `${turista.Nombre}`
         let apellidoTurista= `${turista.Apellido}`
+        let correo = `${turista.Correo}`
         let nameH = document.getElementById('name')
         let nameU = document.getElementById('nombre')
         let apelliu = document.getElementById('lastname')
+        let correou = document.getElementById('email')
         console.log(nombresTurista)
         nameH.innerHTML=`<b>${nombresTurista}</b>`;
         nameU.value=nombreTurista
         apelliu.value=apellidoTurista
+        correou.value = correo
 
     },250)
 
@@ -97,9 +100,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     $('#editEmail').click(function(){
         var valorInput = $("#email").val();
-        //setTimeout(function() {
-            $("#editEmail").prop('disabled', true);
-        //}, 600);
+        $("#editEmail").prop('disabled', true);
         $('#contInputEmail').css({"margin-bottom":"0.1em"});
         
         $("#email").prop('disabled', false);
@@ -123,18 +124,14 @@ document.addEventListener("DOMContentLoaded", function () {
             $("#email").val(valorInput); //Regresa al valor original
             $('#contInputEmail').css({"margin-bottom":"1.2em"});
             $('#buttomsEmail').remove();
-            $('#cancelUpdateEmail').remove();
-            $('#doUpdateEmail').remove();
             $("#editEmail").prop('disabled', false);
             $("#email").prop('disabled', true);
         });
 
-        $('#doUpdateEmail').click(function(){
+        $('#doUpdateEmail').click(async function(){
             if(validateEmail()){
-                //hacer fetch
-                //si se cambia con exito
+                await alertsChangeEmail(idTurista,$('#email').val())
                 $('#contInputEmail').css({"margin-bottom":"1.2em"});
-                //$('#buttomsUsername').css({"display":"none"});
                 $("#editEmail").prop('disabled', false);
                 $("#email").prop('disabled', true);
                 $("#buttomsEmail").remove();
@@ -475,6 +472,38 @@ async function alertsChangeLastName(idTurista,newLastName){
     }
 }
 
+async function fetchChangeEmail(idTurista,newEmail){
+    try {
+        const response = await fetch(`http://localhost:1234/api/usuarioTurista/actualizarEmail`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id_Turista: idTurista, Correo: newEmail })
+        });
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        return await response.json();
+    } catch (error) {
+        console.error('Error fetching delete adventure places:', error);
+    }
+}
+
+async function alertsChangeEmail(idTurista,newEmail){
+    const res = await fetchChangeEmail(idTurista,newEmail)
+    if(res['status']===201){
+        Swal.fire({
+            icon: 'success',
+            title: '¡Éxito!',
+            text: 'Se cambio el apellido con exito correctamente',
+            confirmButtonColor: "#65B2C6"
+        });
+    }else{
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Se perdio comunicacion con la base de datos.',
+            confirmButtonColor: "#65B2C6"
+        });
+    }
+}
 
 async function fetchChangePW(idTurista,newPassword){
     try {

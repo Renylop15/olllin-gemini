@@ -53,4 +53,12 @@ actualizarApellido = async (req, res) => {
   }
   res.send({status:201, message: `Usuario ${updateLastName.Nombre} actualizado con éxito` });
 }
+
+actualizarCorreo = async (req, res) => {
+  const updateEmail = await this.usuarioTuristaModel.actualizarCorreo({ entrada: req.body });
+  if (typeof updateEmail === 'string') {
+      return res.send({ status: 401, error: updateEmail });
+  }
+  res.send({status:201, message: `Usuario ${updateEmail.Nombre} actualizado con éxito` });
+}
 }

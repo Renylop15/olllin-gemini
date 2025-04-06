@@ -95,4 +95,25 @@ export class UsuarioTuristaModel {
     }
 }
 
+static async actualizarCorreo({ entrada }) {
+  const {
+    id_Turista: idTurista, Correo
+  } = entrada
+  const existeUsuario = await this.obtenerUsuarioTuristaPorId(idTurista)
+
+  if (!existeUsuario) return 'El usuario no existe'
+
+  try {
+      await connectionMySQL.query(
+          'UPDATE usuario_turista SET Correo = ? WHERE id = ?',
+          [Correo, idTurista]
+        );
+          const usuarioEditado = await this.obtenerUsuarioTuristaPorId(idTurista)
+          console.log(usuarioEditado)
+          return usuarioEditado
+      } catch (error) {
+        return error
+  }
+}
+
 }

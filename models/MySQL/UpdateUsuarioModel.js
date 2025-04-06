@@ -3,29 +3,6 @@ import { connectionMySQL } from '../../helpers/connectionMySQL.js';
 
 export class UpdateUsuarioModel {
     
-
-    static async actualizarApellido({ id, Apellido }) {
-        try {
-            await connectionMySQL.query(
-                'UPDATE usuario_turista SET Apellido = ? WHERE id = ?',
-                [Apellido, id]
-            );
-        } catch (error) {
-            throw new Error('Error al actualizar el apellido: ' + error.message);
-        }
-    }
-    
-    static async actualizarCorreo({ id, Correo }) {
-        try {
-            await connectionMySQL.query(
-                'UPDATE usuario_turista SET Correo = ? WHERE id = ?',
-                [Correo, id]
-            );
-        } catch (error) {
-            throw new Error('Error al actualizar el correo: ' + error.message);
-        }
-    }
-    
     static async actualizarFechaNacimiento({ id, Fecha_Nacimiento }) {
         try {
             await connectionMySQL.query(
