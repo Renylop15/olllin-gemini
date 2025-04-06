@@ -6,11 +6,6 @@ export const UpdateUsuarioRouter = (Modelos) => {
   const UpdateUsuarioModel = Router()
   const updateUsuarioController = new UpdateUsuarioController(Modelos)
 
-  // Ruta para actualizar el nombre del usuario
-  UpdateUsuarioModel.put('/nombre/:id', updateUsuarioController.actualizarNombre)
-
-  // Ruta para actualizar el apellido del usuario
-  UpdateUsuarioModel.put('/apellido/:id', updateUsuarioController.actualizarApellido)
 
   // Ruta para actualizar el correo del usuario
   UpdateUsuarioModel.put('/correo/:id', updateUsuarioController.actualizarCorreo)

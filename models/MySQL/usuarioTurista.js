@@ -26,7 +26,7 @@ export class UsuarioTuristaModel {
     if (usuarioTurista.length === 0) return false
     return usuarioTurista[0]
   }
-  
+
   static async cambiarContraseña ({ entrada }) {
     const {
       id_Turista: idTurista, Contrasena
@@ -51,4 +51,48 @@ export class UsuarioTuristaModel {
       return error
     }
   }
+
+  static async actualizarNombre({ entrada }) {
+    const {
+      id_Turista: idTurista, Nombre
+    } = entrada
+
+    const existeUsuario = await this.obtenerUsuarioTuristaPorId(idTurista)
+
+    if (!existeUsuario) return 'El usuario no existe'
+
+    try {
+        await connectionMySQL.query(
+            'UPDATE usuario_turista SET Nombre = ? WHERE id = ?',
+            [Nombre, idTurista]
+        );
+        const usuarioEditado = await this.obtenerUsuarioTuristaPorId(idTurista)
+        console.log(usuarioEditado)
+        return usuarioEditado
+    } catch (error) {
+        return error
+    }
+  }    
+
+  static async actualizarApellido({ entrada }) {
+    const {
+      id_Turista: idTurista, Apellido
+    } = entrada
+    const existeUsuario = await this.obtenerUsuarioTuristaPorId(idTurista)
+
+    if (!existeUsuario) return 'El usuario no existe'
+
+    try {
+        await connectionMySQL.query(
+            'UPDATE usuario_turista SET Apellido = ? WHERE id = ?',
+            [Apellido, idTurista]
+        );
+        const usuarioEditado = await this.obtenerUsuarioTuristaPorId(idTurista)
+        console.log(usuarioEditado)
+        return usuarioEditado
+    } catch (error) {
+      return error
+    }
+}
+
 }

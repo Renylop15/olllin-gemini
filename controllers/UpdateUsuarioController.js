@@ -4,29 +4,6 @@ export class UpdateUsuarioController {
         this.UpdateUsuarioModel = Modelos.UpdateUsuarioModel;
     }
 
-    actualizarNombre = async (req, res) => {
-        try {
-            const { id } = req.params;
-            const { Nombre } = req.body;
-    
-            const updateName = await this.UpdateUsuarioModel.actualizarNombre({ id, Nombre });
-            res.status(200).json({ message: 'Nombre actualizado con éxito' });
-        } catch (error) {
-            res.status(500).json({ message: 'Error al actualizar el nombre', error: error.message });
-        }
-    }
-    
-    actualizarApellido = async (req, res) => {
-        try {
-            const { id } = req.params;
-            const { Apellido } = req.body;
-            await this.UpdateUsuarioModel.actualizarApellido({ id, Apellido });
-            res.status(200).json({ message: 'Apellido actualizado con éxito' });
-        } catch (error) {
-            res.status(500).json({ message: 'Error al actualizar el apellido', error: error.message });
-        }
-    }
-
     actualizarCorreo = async (req, res) => {
         try {
             const { id } = req.params;

@@ -37,4 +37,20 @@ export class UsuarioTuristaController {
 
     res.send({ status: 201, message: `Usuario ${usuarioEditado.Nombre} editado con éxito` })
   }
+
+  actualizarNombre = async (req, res) => {
+    const updateName = await this.usuarioTuristaModel.actualizarNombre({ entrada: req.body });
+    if (typeof updateName === 'string') {
+        return res.send({ status: 401, error: updateName });
+    }
+    res.send({status:201, message: `Usuario ${updateName.Nombre} actualizado con éxito` });
+}
+
+actualizarApellido = async (req, res) => {
+  const updateLastName = await this.usuarioTuristaModel.actualizarApellido({ entrada: req.body });
+  if (typeof updateLastName === 'string') {
+      return res.send({ status: 401, error: updateLastName });
+  }
+  res.send({status:201, message: `Usuario ${updateLastName.Nombre} actualizado con éxito` });
+}
 }

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registro de datos de la empresa</title>
+    <title>Actualizar Datos</title>
     <link rel="stylesheet" href="/styles/normalize.css">
     <link rel="stylesheet" href="/styles/style.css">
     <link rel="stylesheet" href="/styles/styles_perfil.css">
@@ -30,10 +30,13 @@
                 </div>
                 <div class="sidebar-text">
                     <a href="/aventuras_proximas" class="btn-sidebar"> 
-                        <img src="./assets/icons/itinerarioIcono.png" class="sidebar-img"> Aventuras 
+                        <img src="./assets/icons/itinerarioIcono.png" class="sidebar-img"> Planes de Visita 
                     </a>
                     <a href="/MisFavoritos" class="btn-sidebar"> 
-                        <img src="assets/icons/favoritosBlancoRosa.png" class="sidebar-img"> Lugares favoritos 
+                        <img src="assets/icons/favoritosBlancoRosa.png" class="sidebar-img"> Museos favoritos 
+                    </a>
+                    <a href="/MisFavoritos" class="btn-sidebar"> 
+                        <img src="./assets/icons/favoritosBlancoRosa.png" class="sidebar-img"> Museos Visitados 
                     </a>
 
                 </div>
@@ -59,11 +62,36 @@
                 <p id="name"></p>
                 <p id="type">Turista</p>
             </div>
+            <form id="updateName" class="form-profile" novalidate>
+                <br> 
+                <label for="nombre" class="label-profile" id="labelName">Nombre(s)</label><br>
+                <div class="container-input" id="contInputName">                
+                    <div class="nombre-container">
+                        <input type="nombre" id="nombre" name="nombre" placeholder="Nuevo nombre" class="input-profile" required disabled>              
+                    </div>
+                    <button type="button" class="btn-icon" id="editName">
+                        <img src="/assets/icons/editarIcono.png" style="width:24px; height:24px;">
+                    </button>
+                </div>
+            </form>
+            <form id="updatelastname" class="form-profile" novalidate>
+                <br>
+                <label for="lastname" class="label-profile" id="labellastname">Apellido(s)</label><br>
+                <div class="container-input" id="contInputlastname">                
+                    <div class="lastname-container">
+                        <input type="lastname" id="lastname" name="lastname" placeholder="Nuevo lastname" class="input-profile" required disabled>              
+                    </div>
+                    <button type="button" class="btn-icon" id="editlastname">
+                        <img src="/assets/icons/editarIcono.png" style="width:24px; height:24px;">
+                    </button>
+                </div>
+            </form>
             <form id="updatePassword" class="form-profile" novalidate>
+                <br>
                 <label for="password" class="label-profile" id="labelPassword">Contraseña</label><br>
-                <div class="container-input" id="contInputPassword">
+                <div class="container-input" id="contInputPassword">                
                     <div class="password-container">
-                        <input type="password" id="password" name="password" placeholder="Nueva contraseña" class="input-profile" required disabled>
+                        <input type="password" id="password" name="password" placeholder="Nueva contraseña" class="input-profile" required disabled>              
                         <img src="/assets/icons/Boton ojoA.svg" alt="Mostrar contraseña" id="togglePassword">
                     </div>
                     <button type="button" class="btn-icon" id="editPassword">

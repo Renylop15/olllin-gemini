@@ -2,16 +2,7 @@
 import { connectionMySQL } from '../../helpers/connectionMySQL.js';
 
 export class UpdateUsuarioModel {
-    static async actualizarNombre({ id, Nombre }) {
-        try {
-            const result = await connectionMySQL.query(
-                'UPDATE usuario_turista SET Nombre = ? WHERE id = ?',
-                [Nombre, id]
-            );
-        } catch (error) {
-            throw new Error('Error al actualizar el nombre: ' + error.message);
-        }
-    }    
+    
 
     static async actualizarApellido({ id, Apellido }) {
         try {

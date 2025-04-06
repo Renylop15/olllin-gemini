@@ -9,6 +9,8 @@ export const UsuarioTuristaRouter = (Modelos) => {
   UsuarioTuristaRouter.get('/:Correo', usuarioTuristaController.obtenerUsuarioTuristaPorCorreo)
   UsuarioTuristaRouter.get('/identificador/:id', usuarioTuristaController.obtenerUsuarioTuristaPorId)
   UsuarioTuristaRouter.post('/cambiarContrasena', usuarioTuristaController.cambiarContraseña)
-
+  UsuarioTuristaRouter.post('/actualizarNom', usuarioTuristaController.actualizarNombre)
+  UsuarioTuristaRouter.post('/actualizarApe', usuarioTuristaController.actualizarApellido)
+  
   return UsuarioTuristaRouter
 }

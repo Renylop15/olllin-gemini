@@ -8,13 +8,20 @@ document.addEventListener("DOMContentLoaded", function () {
         //Para cambiar el nombre en "header" de container-data
         console.log(idTurista)
         turista = await fetchGetUser(idTurista)
-        let nombreTurista = `${turista.Nombre} ${turista.Apellido}`
+        let nombresTurista = `${turista.Nombre} ${turista.Apellido}`
+        let nombreTurista = `${turista.Nombre}`
+        let apellidoTurista= `${turista.Apellido}`
         let nameH = document.getElementById('name')
-        nameH.innerHTML=`<b>${nombreTurista}</b>`;
+        let nameU = document.getElementById('nombre')
+        let apelliu = document.getElementById('lastname')
+        console.log(nombresTurista)
+        nameH.innerHTML=`<b>${nombresTurista}</b>`;
+        nameU.value=nombreTurista
+        apelliu.value=apellidoTurista
+
     },250)
 
     $("#password").val("........"); 
-
     $('.form-profile').submit(function(event) {
         // Evitar la recarga de la página al enviar el formulario
         event.preventDefault();
@@ -136,12 +143,12 @@ document.addEventListener("DOMContentLoaded", function () {
     });
         // Para editar el nombre
         $('#editName').click(function() {
-            var valorInput = $("#name").val();
+            var valorInput = $("#nombre").val();
             $("#editName").prop('disabled', true);
             $('#contInputName').css({ "margin-bottom": "0.1em" });
 
-            $("#name").prop('disabled', false);
-            $("#name").focus();
+            $("#nombre").prop('disabled', false);
+            $("#nombre").focus();
 
             var htmlButtons = `<div class="btn-form-profile" id="buttomsName">
                                     <button type="button" class="btn-cancel" id="cancelUpdateName">
@@ -157,58 +164,64 @@ document.addEventListener("DOMContentLoaded", function () {
             $("#updateName").append(htmlButtons);
 
             $('#cancelUpdateName').click(function() {
-                $("#name").val(valorInput); // Regresa al valor original
+                $("#nombre").val(valorInput); // Regresa al valor original
                 $('#contInputName').css({ "margin-bottom": "1.2em" });
                 $('#buttomsName').remove();
                 $("#editName").prop('disabled', false);
-                $("#name").prop('disabled', true);
+                $("#nombre").prop('disabled', true);
             });
 
-            $('#doUpdateName').click(function() {
+            $('#doUpdateName').click(async function() {
                 // Validación y lógica de actualización
+                if(validatename()){
+                await alertsChangeName(idTurista,$('#nombre').val())
                 $('#contInputName').css({ "margin-bottom": "1.2em" });
                 $("#editName").prop('disabled', false);
-                $("#name").prop('disabled', true);
+                $("#nombre").prop('disabled', true);
                 $("#buttomsName").remove();
+            }
             });
         });
 
-        // Para editar el apellido
-        $('#editApellido').click(function() {
-            var valorInput = $("#apellido").val();
-            $("#editApellido").prop('disabled', true);
-            $('#contInputApellido').css({ "margin-bottom": "0.1em" });
+        // Para editar el lastname
+        $('#editlastname').click(function() {
+            var valorInput = $("#lastname").val();
+            $("#editlastname").prop('disabled', true);
+            $('#contInputlastname').css({ "margin-bottom": "0.1em" });
 
-            $("#apellido").prop('disabled', false);
-            $("#apellido").focus();
+            $("#lastname").prop('disabled', false);
+            $("#lastname").focus();
 
-            var htmlButtons = `<div class="btn-form-profile" id="buttomsApellido">
-                                    <button type="button" class="btn-cancel" id="cancelUpdateApellido">
+            var htmlButtons = `<div class="btn-form-profile" id="buttomslastname">
+                                    <button type="button" class="btn-cancel" id="cancelUpdatelastname">
                                         Cancelar
                                     </button>
-                                    <button type="submit" class="btn-save" id="doUpdateApellido">
+                                    <button type="submit" class="btn-save" id="doUpdatelastname">
                                         Aceptar
                                     </button>
                                 </div>`;
 
-            $("#contInputApellido").css({ "margin-bottom": "0.5em" });
+            $("#contInputlastname").css({ "margin-bottom": "0.5em" });
             htmlButtons = htmlButtons.trim();
-            $("#updateApellido").append(htmlButtons);
+            $("#updatelastname").append(htmlButtons);
 
-            $('#cancelUpdateApellido').click(function() {
-                $("#apellido").val(valorInput); // Regresa al valor original
-                $('#contInputApellido').css({ "margin-bottom": "1.2em" });
-                $('#buttomsApellido').remove();
-                $("#editApellido").prop('disabled', false);
-                $("#apellido").prop('disabled', true);
+            $('#cancelUpdatelastname').click(function() {
+                $("#lastname").val(valorInput); // Regresa al valor original
+                $('#contInputlastname').css({ "margin-bottom": "1.2em" });
+                $('#buttomslastname').remove();
+                $("#editlastname").prop('disabled', false);
+                $("#lastname").prop('disabled', true);
             });
 
-            $('#doUpdateApellido').click(function() {
+            $('#doUpdatelastname').click(async function() {
                 // Validación y lógica de actualización
-                $('#contInputApellido').css({ "margin-bottom": "1.2em" });
-                $("#editApellido").prop('disabled', false);
-                $("#apellido").prop('disabled', true);
-                $("#buttomsApellido").remove();
+                if(validatelastname()){
+                await alertsChangeLastName(idTurista,$('#lastname').val())
+                $('#contInputlastname').css({ "margin-bottom": "1.2em" });
+                $("#editlastname").prop('disabled', false);
+                $("#lastname").prop('disabled', true);
+                $("#buttomslastname").remove();
+                }
             });
         });
 
@@ -228,7 +241,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                     <button type="submit" class="btn-save" id="doUpdateBirthdate">
                                         Aceptar
                                     </button>
-                                </div>`;
+                                </div> `;
 
             $("#contInputBirthdate").css({ "margin-bottom": "0.5em" });
             htmlButtons = htmlButtons.trim();
@@ -251,161 +264,6 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         });
 
-        document.addEventListener('click', function(event) {
-            if (event.target && event.target.id === 'doUpdateName') {
-                const newName = document.getElementById('name').value;
-                const urlParams = new URLSearchParams(window.location.search);
-                const userId = urlParams.get('userId');
-    
-                fetch(`http://localhost:1234/api/usuarioTurista/identificador/${userId}`)
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error('Error al obtener datos del usuario');
-                    }
-                    return response.json();
-                })
-                .then(usuario => {
-                    return fetch(`http://localhost:1234/api/updateUsuario/nombre/${usuario.id}`, {
-                        method: 'PUT',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify({ Nombre: newName })
-                    });
-                })
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error('Error al actualizar el nombre');
-                    }
-                    return response.json();
-                })
-                .then(data => {
-                    console.log('Nombre actualizado:', data);
-                    alert('Nombre actualizado con éxito');
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    alert('Error al actualizar el nombre: ' + error.message);
-                });
-            }
-        });      
-
-        document.addEventListener('click', function(event) {
-            if (event.target && event.target.id === 'doUpdateApellido') {
-                const newApellido = document.getElementById('apellido').value;
-                const urlParams = new URLSearchParams(window.location.search);
-                const userId = urlParams.get('userId');
-    
-                fetch(`http://localhost:1234/api/usuarioTurista/identificador/${userId}`)
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error('Error al obtener datos del usuario');
-                    }
-                    return response.json();
-                })
-                .then(usuario => {
-                    return fetch(`http://localhost:1234/api/updateUsuario/apellido/${usuario.id}`, {
-                        method: 'PUT',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify({ Apellido: newApellido })
-                    });
-                })
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error('Error al actualizar el apellido');
-                    }
-                    return response.json();
-                })
-                .then(data => {
-                    console.log('Apellido actualizado:', data);
-                    alert('Apellido actualizado con éxito');
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    alert('Error al actualizar el apellido: ' + error.message);
-                });
-            }
-        });
-        
-         document.addEventListener('click', function(event) {
-             if (event.target && event.target.id === 'doUpdateEmail') {
-                 const newCorreo = document.getElementById('email').value;
-                 const urlParams = new URLSearchParams(window.location.search);
-                 const userId = urlParams.get('userId');
-    
-                 fetch(`http://localhost:1234/api/usuarioTurista/identificador/${userId}`)
-                 .then(response => {
-                     if (!response.ok) {
-                         throw new Error('Error al obtener datos del usuario');
-                     }
-                     return response.json();
-                 })
-                 .then(usuario => {
-                     return fetch(`http://localhost:1234/api/updateUsuario/correo/${usuario.id}`, {
-                         method: 'PUT',
-                         headers: {
-                             'Content-Type': 'application/json'
-                         },
-                         body: JSON.stringify({ Correo: newCorreo })
-                     });
-                 })
-                 .then(response => {
-                     if (!response.ok) {
-                         throw new Error('Error al actualizar el Correo');
-                     }
-                     return response.json();
-                 })
-                 .then(data => {
-                     console.log('Correo actualizado:', data);
-                     alert('Correo actualizado con éxito');
-                 })
-                 .catch(error => {
-                     console.error('Error:', error);
-                     alert('Error al actualizar el correo: ' + error.message);
-                 });
-             }
-         });
-
-         document.addEventListener('click', function(event) {
-             if (event.target && event.target.id === 'doUpdateBirthdate') {
-                 const newBirthdate = document.getElementById('birthdate').value;
-                 const urlParams = new URLSearchParams(window.location.search);
-                 const userId = urlParams.get('userId');
-    
-                 fetch(`http://localhost:1234/api/usuarioTurista/identificador/${userId}`)
-                 .then(response => {
-                     if (!response.ok) {
-                         throw new Error('Error al obtener datos del usuario');
-                     }
-                     return response.json();
-                 })
-                 .then(usuario => {
-                     return fetch(`http://localhost:1234/api/updateUsuario/fechaNacimiento/${usuario.id}`, {
-                         method: 'PUT',
-                         headers: {
-                             'Content-Type': 'application/json'
-                         },
-                         body: JSON.stringify({ Fecha_Nacimiento: newBirthdate })
-                     });
-                 })
-                 .then(response => {
-                     if (!response.ok) {
-                         throw new Error('Error al actualizar la fecha de nacimiento');
-                     }
-                     return response.json();
-                 })
-                 .then(data => {
-                     console.log('Fecha de nacimiento actualizada:', data);
-                     alert('Fecha de nacimiento actualizada con éxito');
-                 })
-                 .catch(error => {
-                     console.error('Error:', error);
-                     alert('Error al actualizar la fecha de nacimiento: ' + error.message);
-                 });
-             }
-         });
 
     /**MODAL */
     // Oculta el contenedor modal al principio
@@ -435,8 +293,8 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 //funciones para validar nombre de usuario
-function validateUsername(){
-    const username = document.getElementById('username');
+function validatename(){
+    const username = document.getElementById('nombre');
     if(username.value.trim() == '' ){
         showAlert('El nombre de usuario no ha sido llenado')
         highlightInvalidField(username);
@@ -446,6 +304,18 @@ function validateUsername(){
     }
     return true;
 }
+function validatelastname(){
+    const userlastname = document.getElementById('lastname');
+    if(userlastname.value.trim() == '' ){
+        showAlert('El apellido de usuario no ha sido llenado')
+        highlightInvalidField(userlastname);
+        return false;
+    } else {
+        removeHighlight(userlastname);
+    }
+    return true;
+}
+
 
 function validatePassword(){
     const password = document.getElementById('password');
@@ -538,6 +408,73 @@ async function fetchGetUser(idTurista){
         console.error('Error fetching delete adventure places:', error);
     }
 }
+
+async function fetchChangeName(idTurista,newName){
+    try {
+        const response = await fetch(`http://localhost:1234/api/usuarioTurista/actualizarNom`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id_Turista: idTurista, Nombre: newName })
+        });
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        return await response.json();
+    } catch (error) {
+        console.error('Error fetching delete adventure places:', error);
+    }
+}
+
+async function alertsChangeName(idTurista,newName){
+    const res = await fetchChangeName(idTurista,newName)
+    if(res['status']===201){
+        Swal.fire({
+            icon: 'success',
+            title: '¡Éxito!',
+            text: 'Se cambio el nombre con exito correctamente',
+            confirmButtonColor: "#65B2C6"
+        });
+    }else{
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Se perdio comunicacion con la base de datos.',
+            confirmButtonColor: "#65B2C6"
+        });
+    }
+}
+
+async function fetchChangeLastName(idTurista,newLastName){
+    try {
+        const response = await fetch(`http://localhost:1234/api/usuarioTurista/actualizarApe`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id_Turista: idTurista, Apellido: newLastName })
+        });
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        return await response.json();
+    } catch (error) {
+        console.error('Error fetching delete adventure places:', error);
+    }
+}
+
+async function alertsChangeLastName(idTurista,newLastName){
+    const res = await fetchChangeLastName(idTurista,newLastName)
+    if(res['status']===201){
+        Swal.fire({
+            icon: 'success',
+            title: '¡Éxito!',
+            text: 'Se cambio el apellido con exito correctamente',
+            confirmButtonColor: "#65B2C6"
+        });
+    }else{
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Se perdio comunicacion con la base de datos.',
+            confirmButtonColor: "#65B2C6"
+        });
+    }
+}
+
 
 async function fetchChangePW(idTurista,newPassword){
     try {
