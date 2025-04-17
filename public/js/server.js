@@ -9,7 +9,7 @@ const config = {
   user: 'root',
   port: 3306,
   password: '',
-  database: 'tourtales'
+  database: 'ollin'
 };
 
 app.get('/usuarios', async (req, res) => {

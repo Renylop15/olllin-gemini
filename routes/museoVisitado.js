@@ -10,6 +10,7 @@ export const LugarVisitadoRouter = (Modelos) => {
   MuseoVisitadoRouter.post('/crearLugarVisitado', museoVisitadoController.crearLugarVisitado)
   MuseoVisitadoRouter.post('/obtenerLugarVisitadoIdlugar', museoVisitadoController.obtenerLugarVisitadoPorIdLugarDeUnTurista)
   MuseoVisitadoRouter.post('/eliminarLugarVisitado', museoVisitadoController.eliminarLugarVisitado)
+  MuseoVisitadoRouter.post('/obtenerNumMuseoVisitadoMes', museoVisitadoController.obtenerNumMuseoMes)
 
   return MuseoVisitadoRouter
 }

@@ -9,6 +9,16 @@ export const enviarEmailVerificacion = async (direccion, nombre, token) => {
       apiKey: process.env.MAILJET_API_KEY,
       apiSecret: process.env.MAILJET_API_SECRET
     })
+    console.log('EMAIL A ENVIAR', {
+      from: {
+        email: process.env.MAILJET_SENDER,
+        name: process.env.MAILJET_SEND_NAME
+      },
+      to: {
+        email: direccion,
+        name: nombre
+      }
+    })
     const resultadoEmail = await mailjet.post('send', { version: 'v3.1' }).request({
       Messages: [
         {
@@ -32,6 +42,15 @@ export const enviarEmailVerificacion = async (direccion, nombre, token) => {
     return resultadoEmail
   } catch (error) {
     console.log('Something went wrong', error.message)
+
+    // Devuelve un objeto con estructura conocida para evitar errores posteriores
+    return {
+      response: {
+        statusText: 'ERROR',
+        status: 400,
+      },
+      error: error.message
+    }
   }
 }
 

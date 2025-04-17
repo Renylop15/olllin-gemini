@@ -14,7 +14,7 @@ export class AuthenticatorController {
 
   registrarUsuarioTurista = async (req, res) => {
     const resultado = validarUsuarioTurista(req.body)
-
+    
     if (!resultado.success) {
       return res.status(400).json({ error: JSON.parse(resultado.error.message) })
     }
@@ -25,14 +25,13 @@ export class AuthenticatorController {
 
     const mail = await enviarEmailVerificacion(nuevoUsuarioTurista.Correo, nuevoUsuarioTurista.Nombre, tokenVerificacion)
 
-    if (mail.response.statusText !== 'OK') {
+    if (typeof nuevoUsuarioTurista === 'string') {
+      return res.send({ status: 401, message: nuevoUsuarioTurista })
+    }
+
+    if (!mail||mail.response.statusText !== 'OK') {
       return res.send({ status: 500, message: 'Error enviando correo de verificación' })
     }
-
-    if (typeof nuevoUsuarioTurista === 'string') {
-      return res.send({ status: 401, error: nuevoUsuarioTurista })
-    }
-
     res.send({ status: 201, message: `Usuario ${nuevoUsuarioTurista.Nombre} agregado`, redirect: '/' })
   }
 

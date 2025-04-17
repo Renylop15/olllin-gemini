@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const correo = document.getElementById('email').value;
                 const contrasena = document.getElementById('password').value;
                 const fechaNacimiento = document.getElementById('birthdate').value;
-
+                console.log(correo)
                 const res = await fetch('http://localhost:1234/api/authenticator/registro/usuarioTurista', {
                     method: 'POST',
                     headers: {

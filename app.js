@@ -6,7 +6,9 @@ import { corsMiddleware } from './middlewares/cors.js'
 import { soloAdmin, soloPublico } from './middlewares/authorization.js'
 import cookieParser from 'cookie-parser'
 import { AuthenticatorRouter } from './routes/authenticator.js'
+import { AuthenticatorAdminRouter } from './routes/authenticatorAdmin.js'
 import { UsuarioTuristaRouter } from './routes/usuarioTurista.js'
+import { UsuarioAdminRouter } from './routes/usuarioAdmin.js'
 import { LugarRouter } from './routes/museo.js'
 import { LugarFavoritoRouter } from './routes/museoFavorito.js'
 import { ItinerarioRouter } from './routes/plan.js'
@@ -29,7 +31,9 @@ export const crearApp = (Modelos) => {
   app.disable('x-powered-by')
 
   app.use('/api/authenticator', AuthenticatorRouter(Modelos))
+  app.use('/api/authenticatorAdmin', AuthenticatorAdminRouter(Modelos))
   app.use('/api/usuarioTurista', UsuarioTuristaRouter(Modelos))
+  app.use('/api/usuarioAdmin', UsuarioAdminRouter(Modelos))
   app.use('/api/lugar', LugarRouter(Modelos))
   app.use('/api/lugarFavorito', LugarFavoritoRouter(Modelos))
   app.use('/api/itinerario', ItinerarioRouter(Modelos))
@@ -45,13 +49,17 @@ export const crearApp = (Modelos) => {
   // Pruebas de backend
   app.get('/recuperarContrasena', soloPublico, (req, res) => res.sendFile(__dirname + '/pages/cambiar_contraseña.html'))
   app.get('/', soloPublico, (req, res) => res.sendFile(__dirname + '/pages/login_ES.html'))
+  app.get('/LogInAdmin', soloPublico, (req, res) => res.sendFile(__dirname + '/pages/Admin/login_Admin.html'))
   app.get('/registrar', soloPublico, (req, res) => res.sendFile(__dirname + '/pages/registro_turista_ES.html'))
+  app.get('/registrarAdmin', soloPublico, (req, res) => res.sendFile(__dirname + '/pages/Admin/registro_Admin.html'))
   app.get('/admin', soloAdmin, (req, res) => res.sendFile(__dirname + '/pages/admin/admin.html'))
   app.get('/inicio', soloAdmin, (req, res) => res.sendFile(__dirname + '/pages/inicio.html'))
   app.get('/MisFavoritos', soloAdmin, (req, res) => res.sendFile(__dirname + '/pages/MisFavoritos.html'))
+  app.get('/MisVisitados', soloAdmin, (req, res) => res.sendFile(__dirname + '/pages/MisVisitados.html'))
   app.get('/cuenta_verificada', soloAdmin, (req, res) => res.sendFile(__dirname + '/pages/Cuenta_verificada.html'))
   app.get('/perfilTurista', soloAdmin, (req, res) => res.sendFile(__dirname + '/pages/perfilTurista.html'))
   app.get('/recuperacion', soloPublico, (req, res) => res.sendFile(__dirname + '/pages/recuperacion_de_cuenta_ES.html'))
+  app.get('/recuperacionAdmin', soloPublico, (req, res) => res.sendFile(__dirname + '/pages/recuperacion_Admin.html'))
   app.get('/cuenta_creada', soloAdmin, (req, res) => res.sendFile(__dirname + '/pages/cuenta_creada.html'))
   app.get('/aventuras_proximas', soloAdmin, (req, res) => res.sendFile(__dirname + '/pages/Aventuras_proximas.html'))
   app.get('/aventuras_pasadas', soloAdmin, (req, res) => res.sendFile(__dirname + '/pages/aventuras_pasadas.html'))

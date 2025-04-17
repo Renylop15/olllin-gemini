@@ -61,4 +61,10 @@ export class MuseoVisitadoController {
 
     res.status(404).json({ message: 'Museo visitado no encontrado' })
   }
+  
+  obtenerNumMuseoMes = async (req, res) => {
+    const cantidad = await this.museoVisitadoModel.obtenerNumMuseoMes(req.body.idTurista)
+
+    res.json({cantidad})
+  }
 }

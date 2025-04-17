@@ -49,4 +49,12 @@ export class MuseoVisitadoModel {
 
     return 'Museo visitado eliminado con éxito'
   }
+
+
+static async obtenerNumMuseoMes (idTurista) {
+    const [[resultado]] = await connectionMySQL.query('SELECT COUNT(DISTINCT id_Museo) AS Museos_Visitados_Este_Mes FROM museo_visitado WHERE id_Turista = ? AND MONTH(Fecha_Visitado) = MONTH(CURDATE()) AND YEAR(Fecha_Visitado) = YEAR(CURDATE());', [idTurista])
+
+    return resultado.Museos_Visitados_Este_Mes;
+  } 
+  
 }

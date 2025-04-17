@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Administrador de Museo</title>
+    <link rel="stylesheet" href="styles/normalize.css">
+    <link rel="stylesheet" href="styles/style.css">
+    <link rel="stylesheet" href="styles/styles_register.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.all.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <img src="/assets/icons/Logo.PNG" alt="Logo" class="logo">
+        <h1>Ingresa tus datos de Administrador de Museo</h1>
+        <form action="#" method="get" id="loginFormRegister">
+            <input type="email" id="email" name="email" placeholder="Correo electrónico">
+
+            <div class="password-container">
+                <input type="password" id="password" name="password" placeholder="Contraseña">
+                <img src="/assets/icons/Boton ojoA.svg" alt="Mostrar contraseña" id="togglePassword">
+            </div>
+            <div class="password-container">
+                <input type="password" id="passwordRE" name="passwordRE" placeholder="Confirmar contraseña">
+                <img src="/assets/icons/Boton ojoA.svg" alt="Mostrar contraseña" id="togglePasswordRE">
+            </div>
+
+            <div class="password-container">
+                <select id="Museos" name="select">
+                    <option value="value1">Value 1</option>
+                    <option value='' selected>Value 2</option>
+                    <option value="value3">Value 3</option>
+                  </select>
+            </div>
+
+            <button type="submit" id="next">Siguiente</button>
+        </form>
+    </div>
+    <script src="js/Hide.js"></script>
+    <script  src="js/Admin/SelectMuseums.js"></script>
+    <script src="js/Admin/validation_register_Admin.js"></script>
+</body>
+</html>
