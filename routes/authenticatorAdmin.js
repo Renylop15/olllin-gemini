@@ -6,7 +6,7 @@ export const AuthenticatorAdminRouter = (Modelos) => {
   const authenticatorAdminController = new AuthenticatorAdminController(Modelos)
 
   AuthenticatorAdminRouter.post('/loginAdmin', authenticatorAdminController.login)
-  AuthenticatorAdminRouter.post('/registroA/usuarioadmin', authenticatorAdminController.registrarUsuarioAdmin)
+  AuthenticatorAdminRouter.post('/registroA/usuarioAdmin', authenticatorAdminController.registrarUsuarioAdmin)
 
   AuthenticatorAdminRouter.get('/verificarCuenta/:token', authenticatorAdminController.verificarCuenta)
   AuthenticatorAdminRouter.post('/usuarioadminLogueado', authenticatorAdminController.obtenerUsuarioAdminLogueado)

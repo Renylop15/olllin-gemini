@@ -14,7 +14,6 @@ export class AuthenticatorAdminController {
 
   registrarUsuarioAdmin = async (req, res) => {
     const resultado = validarUsuarioAdmin(req.body)
-    console.log(resultado.data)
     if (!resultado.success) {
       return res.status(400).json({ error: JSON.parse(resultado.error.message) })
     }

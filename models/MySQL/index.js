@@ -1,4 +1,5 @@
 import { AuthenticatorModel } from './authenticator.js'
+import { AuthenticatorAdminModel } from './authenticatorAdmin.js'
 import { PlanModel } from './plan.js'
 import { MuseoModel } from './museo.js'
 import { MuseoFavoritoModel } from './museoFavorito.js'
@@ -11,6 +12,7 @@ import { MuseoVisitadoModel } from './museoVisitado.js'
 export const Modelos = {
   UsuarioTuristaModel,
   AuthenticatorModel,
+  AuthenticatorAdminModel,
   MuseoModel,
   MuseoFavoritoModel,
   PlanModel,

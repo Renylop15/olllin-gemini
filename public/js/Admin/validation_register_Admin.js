@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const museo = museumField.value;
                 console.log(museo)
 
-                const res = await fetch('http://localhost:1234/api/authenticatorAdmin/registroA/usuarioadmin', {
+                const res = await fetch('http://localhost:1234/api/authenticatorAdmin/registroA/usuarioAdmin', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
