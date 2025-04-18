@@ -54,6 +54,7 @@ export const crearApp = (Modelos) => {
   app.get('/registrarAdmin', soloPublico, (req, res) => res.sendFile(__dirname + '/pages/Admin/registro_Admin.html'))
   app.get('/admin', soloAdmin, (req, res) => res.sendFile(__dirname + '/pages/admin/admin.html'))
   app.get('/inicio', soloAdmin, (req, res) => res.sendFile(__dirname + '/pages/inicio.html'))
+  app.get('/inicioAdmin', soloAdmin, (req, res) => res.sendFile(__dirname + '/pages/inicioAdmin.html'))
   app.get('/MisFavoritos', soloAdmin, (req, res) => res.sendFile(__dirname + '/pages/MisFavoritos.html'))
   app.get('/MisVisitados', soloAdmin, (req, res) => res.sendFile(__dirname + '/pages/MisVisitados.html'))
   app.get('/cuenta_verificada', soloAdmin, (req, res) => res.sendFile(__dirname + '/pages/Cuenta_verificada.html'))
@@ -70,7 +71,7 @@ export const crearApp = (Modelos) => {
   app.get('/actualizar', soloAdmin, (req, res) => res.sendFile(__dirname + '/pages/updateAdministrador.html'))
 
   app.get('/editar_aventura', soloAdmin, (req, res) => res.sendFile(__dirname + '/pages/editarAventura.html'))
-  app.get('/FormularioQuejas', soloAdmin, (req, res) => res.sendFile(__dirname + '/pages/FormularioQuejas.html'))
+  app.get('/FormularioQuejas', soloPublico, (req, res) => res.sendFile(__dirname + '/pages/FormularioQuejas.html'))
   app.get('/EnCurso', soloAdmin, (req, res) => res.sendFile(__dirname + '/pages/AventuraEnCurso.html'))
   const PORT = process.env.PORT ?? 1234
 

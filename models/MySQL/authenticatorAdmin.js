@@ -34,11 +34,12 @@ export class AuthenticatorAdminModel {
     return usuarioAdminCreado
   }
 
-  static async login ({ entrada }) {
+  static async loginAdmin ({ entrada }) {
     const { Correo, Contrasena } = entrada
+    console.log("Datos que traigo" + entrada.Contrasena, entrada.Correo)
 
     const usuarioAdmin = await usuarioAdminModel.obtenerUsuarioAdminPorCorreo(Correo)
-
+    console.log("Datos de Consulta" + usuarioAdmin.Contrasena + ', '+  usuarioAdmin.Correo)
     if (usuarioAdmin === false) return 'Usuario no encontrado'
 
     const loginCorrecto = await bcryptjs.compare(Contrasena, usuarioAdmin.Contrasena)

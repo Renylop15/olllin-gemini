@@ -22,6 +22,22 @@ body {
     flex-direction: column;
 }
 
+.containerlanguages {
+    max-width: 360px;
+    height: 50px;
+    background-color: #EFEDED;
+    padding: 25px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+.containerlanguages #Alert {
+    padding-top: 100%;
+    font-size: medium;
+    font-weight: lighter;
+}
+
 .container #Alert {
     padding-top: 40%;
     font-size: medium;

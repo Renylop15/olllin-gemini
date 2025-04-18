@@ -32,27 +32,27 @@ export class AuthenticatorAdminController {
       return res.send({ status: 401, message: nuevoUsuarioAdmin })
     }
 
-    res.send({ status: 201, message: `Usuario ${nuevoUsuarioAdmin.Nombre} agregado`, redirect: '/' })
+    res.send({ status: 201, message: `Usuario ${nuevoUsuarioAdmin.Nombre} agregado`, redirect: '/LogInAdmin' })
   }
 
-  login = async (req, res) => {
-    const usuarioLogueado = await this.authenticatorAdminModel.login({ entrada: req.body })
-
+  loginAdmin = async (req, res) => {
+    const usuarioLogueado = await this.authenticatorAdminModel.loginAdmin({ entrada: req.body })
+    console.log("Datos que voy a enviar:"+ req.body)
     if (typeof usuarioLogueado === 'string') {
       return res.send({ status: 401, error: usuarioLogueado })
     }
 
-    if (usuarioLogueado === false) return res.send({ status: 401, message: 'Usuario Incorrecto', redirect: '/' })
+    if (usuarioLogueado === false) return res.send({ status: 401, message: 'Usuario Incorrecto', redirect: '/LogInAdmin' })
 
     const token = generarTokenParaCorreo(usuarioLogueado.Correo)
 
     const cookieOption = {
       expires: new Date(Date.now() + process.env.JWT_COOKIE_EXPIRES * 24 * 60 * 60 * 1000),
-      path: '/'
+      path: '/LogInAdmin'
     }
 
     res.cookie('jwt', token, cookieOption)
-    res.send({ status: 201, message: `Usuario ${usuarioLogueado.Nombre} logueado`, redirect: '/inicio' })
+    res.send({ status: 201, message: `Usuario ${usuarioLogueado.Nombre} logueado`, redirect: '/FormularioQuejas' })
   }
 
   verificarCuenta = async (req, res) => {
@@ -95,40 +95,40 @@ export class AuthenticatorAdminController {
         return res.send({ status: 401, error: usuarioAdmin })
       }
 
-      res.send({ status: 201, message: `Se ha enviado un correo a ${usuarioAdmin.Correo} para crear un nueva contraeña`, redirect: '/' })
+      res.send({ status: 201, message: `Se ha enviado un correo a ${usuarioAdmin.Correo} para crear un nueva contraeña`, redirect: '/LogInAdmin' })
     } catch (error) {
-      res.send({ status: 500, redirect: '/', message: error })
+      res.send({ status: 500, redirect: '/LogInAdmin', message: error })
     }
   }
 
   establecerCookieOlvidarContrasena = async (req, res) => {
     try {
-      if (!req.params.token) return res.redirect('/')
+      if (!req.params.token) return res.redirect('/LogInAdmin')
 
       const tokenDecodificado = jsonwebtoken.verify(req.params.token, process.env.JWT_SECRET)
 
-      if (!tokenDecodificado || !tokenDecodificado.Correo) return res.send({ status: 'error', message: 'Error en el token', redirect: '/' })
+      if (!tokenDecodificado || !tokenDecodificado.Correo) return res.send({ status: 'error', message: 'Error en el token', redirect: '/LogInAdmin' })
 
       const cookieOption = {
         expires: new Date(Date.now() + process.env.JWT_COOKIE_EXPIRES * 24 * 60 * 60 * 1000),
-        path: '/'
+        path: '/LogInAdmin'
       }
 
       res.cookie('rct', req.params.token, cookieOption)
       res.redirect('/recuperarContrasena')
     } catch (error) {
-      res.send({ status: 500, redirect: '/' })
+      res.send({ status: 500, redirect: '/LogInAdmin' })
     }
   }
 
   establecerNuevaContrasena = async (req, res) => {
     try {
       console.log(req.body)
-      if (!req.body.Token) return res.redirect('/')
+      if (!req.body.Token) return res.redirect('/LogInAdmin')
 
       const tokenDecodificado = jsonwebtoken.verify(req.body.Token, process.env.JWT_SECRET)
 
-      if (!tokenDecodificado || !tokenDecodificado.Correo) return res.send({ status: 'error', message: 'Error en el token', redirect: '/' })
+      if (!tokenDecodificado || !tokenDecodificado.Correo) return res.send({ status: 'error', message: 'Error en el token', redirect: '/LogInAdmin' })
 
       const valores = {
         Correo: tokenDecodificado.Correo,
@@ -137,9 +137,9 @@ export class AuthenticatorAdminController {
 
       await this.authenticatorAdminModel.establecerNuevaContrasena({ entrada: valores })
 
-      res.send({ status: 201, message: 'Se cambió correctamente la contraseña', redirect: '/' })
+      res.send({ status: 201, message: 'Se cambió correctamente la contraseña', redirect: '/LogInAdmin' })
     } catch (error) {
-      return res.send({ status: 401, message: 'Usuario Incorrecto', redirect: '/' })
+      return res.send({ status: 401, message: 'Usuario Incorrecto', redirect: '/LogInAdmin' })
     }
   }
 

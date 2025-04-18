@@ -12,16 +12,9 @@ document.addEventListener('DOMContentLoaded', async function () {
 
       // Obtener datos de formulario
       const email = document.getElementById('email').value
-      const password = document.getElementById('password').value
-
+      const password = document.getElementById('password').value;
+      console.log("Datos de los campos:"+ email, password);
       // Checar objeto a enviar
-      const data = new URLSearchParams({
-        Correo: email,
-        Contrasena: password
-      })
-
-      console.log('Data a enviar:', data)
-
       try {
         console.log('Realizando la petición...')
 
@@ -31,9 +24,11 @@ document.addEventListener('DOMContentLoaded', async function () {
           headers: {
             'Content-Type': 'application/json'
           },
-          body: JSON.stringify(data)
+          body: JSON.stringify({
+            Correo: email,
+            Contrasena: password
         })
-
+      })
         console.log('Respuesta del servidor recibida')
 
         // Verificar si la respuesta tiene el formato JSON
@@ -41,15 +36,7 @@ document.addEventListener('DOMContentLoaded', async function () {
           // Esperar respuesta JSON
           const json = await response.json()
           console.log('Respuesta JSON recibida:', json)
-
-          // Redireccionar si cuenta activa
-          /*if (json.Estado_cuenta === 'Y') {
-            console.log('Cuenta activa. Redireccionando...')
-            window.location.href = 'inicio.html'
-          } else {
-            console.log('Credenciales inválidas. Mostrando alerta...')
-            alert('Credenciales inválidas')
-          }*/
+            window.location.href = '/inicioAdmin'
         } else {
           console.error('Error en la respuesta del servidor. Código:', response.status)
         }
