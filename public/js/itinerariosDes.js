@@ -43,7 +43,7 @@ async function displayFavorites() {
                     return;
                 }
 
-                var idPlace = zeroItinerario['ID lugar'];
+                var idPlace = zeroItinerario['ID MUSEO'];
                 console.log(idPlace);
 
                 // Obtener información del lugar utilizando el ID del lugar
@@ -58,8 +58,8 @@ async function displayFavorites() {
         } else {
             itinerariesContainer.innerHTML = `
             <div class="no-favorites-message">
-              <p>No hay itinerarios creados aún.</p>
-              <button onclick="location.href='/inicio'">Ir a agregar</button>
+              <p data-i18n="no_plan_museums">No hay planes de visita creados aún.</p>
+              <button data-i18n="add"onclick="location.href='/inicio'">Ir a agregar</button>
             </div>
           `;
         }
@@ -94,7 +94,7 @@ function createItineraryCard(itinerario, index, placeName, photoUrls) {
             backgroundColor = '#FFFFFF'; // Color por defecto
     }
 
-    const fechaFormateada = new Date(itinerario.fecha_creacion).toLocaleDateString();
+    const fechaFormateada = new Date(itinerario.fecha_Creacion).toLocaleDateString();
 
     // Construir elementos de imagen HTML para cada URL de foto
     let imagesHTML = '';
@@ -304,51 +304,48 @@ async function fetchFirstPlaceOfItinerary(idItinerario) {
 }
 
 
+async function getInfo(placeId) {
+    console.log("getInfo llamada con place:", placeId);
 
-function getInfo(place) {
-    console.log("getInfo llamada con place:", place);
-    return new Promise((resolve, reject) => {
-        const request = {
-            placeId: place,
-            fields: ["place_id", "name", "photos"],
-        };
-
-        // Crear un elemento div que no está adjunto al DOM para el servicio Places
-        const service = new google.maps.places.PlacesService(document.createElement('div'));
-        service.getDetails(request, async (place, status) => {
-            if (status === google.maps.places.PlacesServiceStatus.OK) {
-                const imgWidth = 1000;
-                const imgHeight = 1000;
-
-                const placeInfo = {
-                    name: place.name,
-                    placeID: place.place_id,
-                };
-
-                console.log("Nombre del lugar:", placeInfo.name);
-
-                // Agregando URLs de fotos si están disponibles
-                if (place.photos && place.photos.length > 0) {
-                    const photoUrls = place.photos.map((photo) => {
-                        return photo.getUrl({ maxWidth: imgWidth, maxHeight: imgHeight });
-                    });
-                    placeInfo.photoUrls = photoUrls;
-                    console.log("URLs de fotos:", photoUrls);
-                    placeInfo.photoUrls = photoUrls;
-                } else {
-                    placeInfo.photoUrls = null;
-                }
-
-                // Devolver el objeto con el nombre del lugar y las URLs de las fotos
-                resolve(placeInfo);
-            } else {
-                reject("Error al obtener detalles del lugar");
-            }
-        });
+    const { Place } = await google.maps.importLibrary('places');
+    const place = new Place({ id: placeId, requestedLanguage: 'es' });
+    await place.fetchFields({
+      fields: [
+        'displayName',
+        'formattedAddress',
+        'rating',
+        'regularOpeningHours',
+        'internationalPhoneNumber',
+        'reviews',
+        'photos',
+        'types'
+      ]
     });
-}
+    const imgWidth = 1000;
+    const imgHeight = 1000;
+    const photoUrls = place.photos
+      ? place.photos.map(photo =>
+          photo.getURI({ maxHeight: imgHeight, maxWidth: imgWidth })
+        )
+      : null;
+    return {
+      name: place.displayName,
+      type: place.types,
+      placeID: place.id,
+      address: place.formattedAddress,
+      rating: place.rating,
+      opening_hours: place.regularOpeningHours?.weekdayText || null,
+      phone_number: place.internationalPhoneNumber || place.nationalPhoneNumber,
+      reviews: place.reviews?.length ? place.reviews : null,
+      photoUrls,
+      type: place.types
+    };
+  }
+
+
 
 function createEmptyItineraryCard(itinerario) {
+    console.log(itinerario.fecha_Creacion,itinerario.ID)
     let deleteButtonHTML = getDeleteButtonHTML(itinerario.ID);
     // Aquí puedes personalizar el aspecto de la tarjeta para un itinerario vacío
     return `
@@ -356,7 +353,7 @@ function createEmptyItineraryCard(itinerario) {
         <div class="cardHeader">
             ${deleteButtonHTML}
             <span class="cardName">${itinerario.Nombre}</span>
-            <span class="cardDate">Creación: ${new Date(itinerario.fecha_creacion).toLocaleDateString()}</span>
+            <span class="cardDate">Creación: ${new Date(itinerario.fecha_Creacion).toLocaleDateString()}</span>
         </div>
         <div class="cardMain">
             <div class="boldTextUbication ">Este itinerario está vacío.</div>

@@ -26,7 +26,7 @@ Content-Type: application/json
 {   
     "id_Lugar": "ChIJ11_XBkz50YURyQoZon1W4T8",
     "Nombre": "ESCOM - Escuela Superior de Cómputo - IPN",
-    "id_Turista": "1"
+    "id_Turista": "5"
 }
 
 ### Crear lugar de prueba 2: Cecyt13

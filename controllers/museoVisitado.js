@@ -67,4 +67,10 @@ export class MuseoVisitadoController {
 
     res.json({cantidad})
   }
+
+  obtenerNumMuseoAno = async (req, res) => {
+    const cantidad = await this.museoVisitadoModel.obtenerNumMuseoAno(req.body.idTurista)
+
+    res.json({cantidad})
+  }
 }

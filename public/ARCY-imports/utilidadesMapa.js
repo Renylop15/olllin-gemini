@@ -1,3 +1,4 @@
+import { mostrarLugares } from "../ARCY-PRUEBAS/places2.js";
 import { actualizarCalificacion } from "./actualizarHTMLLugar/calificacion.js";
 import { actualizarDireccion } from "./actualizarHTMLLugar/direccion.js";
 import { actualizarEstado } from "./actualizarHTMLLugar/estado.js";
@@ -38,11 +39,16 @@ export const crearMarcadorPuntosCercanos = (lugar, mapa) => {
     }
   });
 
-  google.maps.event.addListener(marcador, 'click',function() {
+  marcador.addListener('click',async () => {
     // Obtener información detallada del lugar y mostrar en la consola
-    getInfo(lugar, mapa)
-      .then((info) => updateHTML(info))
-      .catch((error) => console.error(error))
+    
+    try{
+      const info=await getInfo(lugar.place_id);
+      updateHTML(info);
+      mostrarLugares(lugar.geometry.location,mapa,info.name);
+      marcador.setTitle(info.name);
+        }catch(e){}
+      console.log('Error al obtener detalles del lugar: ', e);
   });
 
   return marcador;
@@ -58,7 +64,7 @@ export const limpiarMarcadoresMapa = (marcadores) => {
 
 export const lugaresEncontradosEnBusqueda = (lugares, marcadores, mapa) => {
   const bounds = new google.maps.LatLngBounds();
-  let Lugar
+  let primerLugar;
 
   lugares.forEach((lugar) => {
     if (!lugar.geometry || !lugar.geometry.location) {
@@ -66,53 +72,43 @@ export const lugaresEncontradosEnBusqueda = (lugares, marcadores, mapa) => {
       return;
     }
 
-    const icon = {
-      url: null, //Para poner el marcador con forma alusiva al tipo de lugar
-      size: new google.maps.Size(71, 71),
-      origin: new google.maps.Point(0, 0),
-      anchor: new google.maps.Point(17, 34),
-      scaledSize: new google.maps.Size(25, 25),
-    };
-
-    // Create a marker for each lugar.
-    marcadores.push(
-      new google.maps.Marker({
-        map: mapa,
-        icon,
-        title: lugar.name,
-        position: lugar.geometry.location,
-      }),
-    );
+    const marcador = new google.maps.Marker({
+      map: mapa,
+      position: lugar.geometry.location,
+      title: lugar.name,
+      icon: {
+        url: null,
+        size: new google.maps.Size(71, 71),
+        origin: new google.maps.Point(0, 0),
+        anchor: new google.maps.Point(17, 34),
+        scaledSize: new google.maps.Size(25, 25),
+      }
+    });
+    marcadores.push(marcador);
     
     if (lugar.geometry.viewport) {
       // Only geocodes have viewport.
       bounds.union(lugar.geometry.viewport);
-      Lugar = lugar;
+      primerLugar = lugar;
     } else {
       bounds.extend(lugar.geometry.location);
     }
   });
 
   mapa.fitBounds(bounds);
-  return Lugar
+  return primerLugar
 }
 
 export const obtenerCoordenadasPorPlaceId = (placeId) => {
   const geocoder = new google.maps.Geocoder();
   // Crear una solicitud de geocodificación
-  var request = {
-    placeId: placeId,
-  };
-
   return new Promise((resolve, reject) => {
-    geocoder.geocode(request, function (results, status) {
-      if (status == google.maps.GeocoderStatus.OK) {
-        // Obtener las coordenadas del primer resultado
-        var coordenadas = {
+    geocoder.geocode({placeId}, (results, status)=> {
+      if (status === 'OK' && results[0]) {
+        resolve({
           lat: results[0].geometry.location.lat(),
-          lng: results[0].geometry.location.lng(),
-        };
-        resolve(coordenadas);
+          lng: results[0].geometry.location.lng()
+        });
       } else {
         console.error('Error al obtener coordenadas:', status);
       }
@@ -122,67 +118,54 @@ export const obtenerCoordenadasPorPlaceId = (placeId) => {
 
 export const obtenerUnLugarConId = (placeId) => {
   const geocoder = new google.maps.Geocoder();
-  // Crear una solicitud de geocodificación
-  var request = {
-    placeId: placeId,
-  };
-
   return new Promise((resolve, reject) => {
-    geocoder.geocode(request, function (results, status) {
-      if (status == google.maps.GeocoderStatus.OK) {
-        resolve(results[0]);
-      } else {
-        console.error('Error al obtener coordenadas:', status);
-      }
-    });
-  })
-}
-
-export const getInfo = (place, mapa) => {
-  return new Promise((resolve, reject) => {
-    const request = {
-      placeId: place.place_id,
-      fields: ["place_id", "name", "formatted_address", "rating", "opening_hours", "formatted_phone_number", "website", "reviews", "photos", "type", "geometry"],
-    };
-
-    const service = new google.maps.places.PlacesService(mapa);
-    service.getDetails(request, async (place, status) => {
-      if (status === google.maps.places.PlacesServiceStatus.OK) {
-        const imgWidth = 1000;
-        const imgHeight = 1000;
-
-        const placeInfo = {
-          name: place.name,
-          type: place.types,
-          placeID: place.place_id,
-          address: place.formatted_address,
-          rating: place.rating,
-          opening_hours: place.opening_hours,
-          phone_number: place.formatted_phone_number,
-          website: place.website,
-          geometry: place.geometry
-        };
-
-        if (place.reviews) {
-          placeInfo.reviews = place.reviews.length > 0 ? place.reviews : null;
-        } else {
-          placeInfo.reviews = null;
-        }
-
-        if (place.photos && place.photos.length > 0) {
-          const photoUrls = place.photos.map((photo) => {
-            return photo.getUrl({ maxWidth: imgWidth, maxHeight: imgHeight });
-          });
-          placeInfo.photoUrls = photoUrls;
-        } else {
-          placeInfo.photoUrls = null;
-        }
-        resolve(placeInfo);
-      } else {
-        reject("Error al obtener detalles del lugar");
-      }
+    geocoder.geocode({ placeId }, (results, status) => {
+      if (status === 'OK' && results[0]) resolve(results[0]);
+      else reject(status);
     });
   });
+};
+
+export async function getInfo(placeId) {
+  // 1) Importar la clase Place
+  const { Place } = await google.maps.importLibrary('places');
+
+  // 2) Instanciar y solicitar campos modernos
+  const place = new Place({ id: placeId, requestedLanguage: 'es' });
+  await place.fetchFields({
+    fields: [
+      'displayName',
+      'formattedAddress',
+      'rating',
+      'regularOpeningHours',
+      'internationalPhoneNumber',
+      'reviews',
+      'photos',
+      'types',
+      'geometry'
+    ]
+  });
+
+  // 3) Procesar URLs de fotos
+  const imgWidth = 1000, imgHeight = 1000;
+  const photoUrls = place.photos
+    ? place.photos.map(photo => photo.getURI({ maxHeight: imgHeight, maxWidth: imgWidth }))
+    : null;
+
+  // 4) Devolver objeto uniforme
+  return {
+    name: place.displayName,
+    type: place.types,
+    placeID: place.id,
+    address: place.formattedAddress,
+    rating: place.rating,
+    opening_hours: place.regularOpeningHours?.weekdayText || null,
+    phone_number: place.internationalPhoneNumber || place.nationalPhoneNumber || null,
+    website: null, // no disponible en esta API JS
+    reviews: place.reviews?.length ? place.reviews : null,
+    photoUrls,
+    geometry: place.geometry
+  };
 }
 
 export const updateHTML = (placeInfo) => {

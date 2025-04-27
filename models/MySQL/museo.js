@@ -2,7 +2,7 @@ import { connectionMySQL } from '../../helpers/connectionMySQL.js'
 
 export class MuseoModel {
   static async obtenerTodosLosLugares () {
-    const [museos] = await connectionMySQL.query('select * from museo')
+    const [museos] = await connectionMySQL.query('select id_Museo as "ID MUSEO", Nombre as NombreMuseo from museo')
 
     return museos
   }

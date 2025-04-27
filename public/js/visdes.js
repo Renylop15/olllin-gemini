@@ -20,68 +20,43 @@ async function fetchVisitPlaces(idTurista) {
     }
 }
 
-async function fetchNumVisitPlaces(idTurista) {
-    console.log("fetchNumVisitPlaces llamada con idTurista:", idTurista);
-    try {
-        const response = await fetch('http://localhost:1234/api/lugarVisitado/obtenerNumMuseoVisitadoMes', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ idTurista })
-        });
-        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-        return await response.json();
-    } catch (error) {
-        console.error('Error fetching favorite places:', error);
-    }
-}
-
 // Función para obtener la información de un lugar sin utilizar el mapa
-function getInfo(place) {
-    console.log("getInfo llamada con place:", place);
-    return new Promise((resolve, reject) => {
-      const request = {
-        placeId: place,
-        fields: ["place_id", "name", "formatted_address", "rating", "opening_hours", "formatted_phone_number", "website", "reviews", "photos", "type"],
-      };
-  
-      // Crear un elemento div que no está adjunto al DOM para el servicio Places
-      const service = new google.maps.places.PlacesService(document.createElement('div'));
-      service.getDetails(request, async (place, status) => {
-        if (status === google.maps.places.PlacesServiceStatus.OK) {
-          const imgWidth = 1000;
-          const imgHeight = 1000;
-  
-          const placeInfo = {
-            name: place.name,
-            type: place.types,
-            placeID: place.place_id,
-            address: place.formatted_address,
-            rating: place.rating,
-            opening_hours: place.opening_hours ? place.opening_hours.weekday_text : null, // Ajuste para opening_hours
-            phone_number: place.formatted_phone_number,
-            website: place.website,
-          };
-  
-          if (place.reviews) {
-            placeInfo.reviews = place.reviews.length > 0 ? place.reviews : null;
-          } else {
-            placeInfo.reviews = null;
-          }
-  
-          if (place.photos && place.photos.length > 0) {
-            const photoUrls = place.photos.map((photo) => {
-              return photo.getUrl({ maxWidth: imgWidth, maxHeight: imgHeight });
-            });
-            placeInfo.photoUrls = photoUrls;
-          } else {
-            placeInfo.photoUrls = null;
-          }
-          resolve(JSON.stringify(placeInfo, null, 2));
-        } else {
-          reject("Error al obtener detalles del museo");
-        }
-      });
+async function getInfo(placeId) {
+    console.log("getInfo llamada con place:", placeId);
+
+    const { Place } = await google.maps.importLibrary('places');
+    const place = new Place({ id: placeId, requestedLanguage: 'es' });
+    await place.fetchFields({
+      fields: [
+        'displayName',
+        'formattedAddress',
+        'rating',
+        'regularOpeningHours',
+        'internationalPhoneNumber',
+        'reviews',
+        'photos',
+        'types'
+      ]
     });
+    const imgWidth = 1000;
+    const imgHeight = 1000;
+    const photoUrls = place.photos
+      ? place.photos.map(photo =>
+          photo.getURI({ maxHeight: imgHeight, maxWidth: imgWidth })
+        )
+      : null;
+    return {
+      name: place.displayName,
+      type: place.types,
+      placeID: place.id,
+      address: place.formattedAddress,
+      rating: place.rating,
+      opening_hours: place.regularOpeningHours?.weekdayText || null,
+      phone_number: place.internationalPhoneNumber || place.nationalPhoneNumber,
+      reviews: place.reviews?.length ? place.reviews : null,
+      photoUrls,
+      type: place.types
+    };
   }
   
 
@@ -196,25 +171,28 @@ async function displayVisit() {
         setTimeout(async () => {
       
           const nombreUsuario = document.getElementById("nombreUsuario");
-          const idTurista = nombreUsuario.getAttribute('data-id-turista');
-          
+          const idTurista = nombreUsuario.getAttribute('data-id-turista');        
           const visitPlaces = await fetchVisitPlaces(idTurista);
-          const visitnumPlaces = await fetchNumVisitPlaces(idTurista);
-          const visitContainer = document.getElementById('visides');
-          console.log('Numero de Museos visitados este mes:', visitnumPlaces.cantidad);
-  
+          console.log(visitPlaces[0])
+          const visitContainer = document.getElementById('visides'); 
   if (visitPlaces && visitPlaces.length > 0) {
     visitContainer.innerHTML = ''; // Limpiar el contenedor antes de añadir nuevas tarjetas
+    /* codigo para imprimir todos los museos visitados
     for (const place of visitPlaces) {
-        const placeInfo = await getInfo(place["ID LUGAR"]);
+        const placeInfo = await getInfo(place["ID MUSEO"]);
         const visitCardHtml = createVisitCard(placeInfo);
         visitContainer.innerHTML += visitCardHtml;
-      }
+      }*/
+     //codigo para solo imprimir un museo visitado
+        const place = visitPlaces[0]; // o el índice que quieras
+        const placeInfo = await getInfo(place["ID MUSEO"]);
+        const visitCardHtml = createVisitCard(placeInfo);
+        visitContainer.innerHTML += visitCardHtml;
   } else {
     visitContainer.innerHTML = `
       <div class="no-favorites-message">
-        <p>No hay museos visitados agregados aún.</p>
-        <button onclick="location.href='/inicio'">Ir a agregar</button>
+        <p data-i18n="no_visited_museums">No hay museos visitados agregados aún.</p>
+        <button data-i18n="add" onclick="location.href='/inicio'">Ir a agregar</button>
       </div>
     `;
   }
@@ -228,7 +206,7 @@ async function displayVisit() {
 
 
 document.addEventListener('DOMContentLoaded', () => {
-  const container = document.getElementById('favodes'); // Asegúrate de usar el ID real de tu contenedor
+  const container = document.getElementById('visides'); // Asegúrate de usar el ID real de tu contenedor
 
   container.addEventListener('click', function(event) {
       if (event.target.id === 'tuBotonEliminar') {

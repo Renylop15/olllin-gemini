@@ -38,6 +38,19 @@ body {
     flex-direction: column;
 }
 
+.containerlanguages
+{
+    max-width: 360px;
+    height: 50px;
+    margin: 10px auto;
+    background-color: #EFEDED;
+    padding: 25px;
+    padding-top: 3px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
 .logo {
     width: 100px; /* Ajusta el tamaño de la imagen según tus necesidades */
     position: relative;
@@ -50,7 +63,7 @@ form{
     margin-top: 4%;
 }
 
-#name, #lastname, #email, #birthdate, #password, #passwordRE, select{
+#name, #lastname, #email, #birthdate, #password, #passwordRE, #lang-select, select{
     width: 100%;
     padding: 10px;
     margin-bottom: 16px;

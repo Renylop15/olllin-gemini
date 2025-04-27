@@ -68,30 +68,38 @@ const autocompletarCampoDeBusqueda = (coordenadas, mapa) => {
   let markers = [];
   let inputClicked = false
   // Se activá al dar entenr el campo de búsqueda
-  searchBox.addListener("places_changed", () => {
-  /* Ocultando modal con la SearchBox */
+  searchBox.addListener("places_changed", async () => {
+    // Ocultando modal…
     const modal = document.getElementById("cModalSearchBox");
     modal.style.opacity = '0';
     modal.style.visibility = 'hidden';
-
-    // Jquery para esconder los resultados de autocomplete
-    $('#containerResultsPlaces').css("display","none");
-
-    inputClicked = false; //desactiva bandera cuando de hace busqueda
-
-    const places = searchBox.getPlaces();
+    $('#containerResultsPlaces').hide();  // jQuery
   
-    markers = limpiarMarcadoresMapa(markers);
-    
-    const Place = lugaresEncontradosEnBusqueda(places, markers, mapa)
-
-    getInfo(Place, mapa)
-    .then(async (info) => {
-      let coordenadas = await obtenerCoordenadasPorPlaceId(Place.place_id);
-      mostrarLugares(coordenadas, mapa, Place.name);
-      updateHTML(info)
-    })
-    .catch((error) => console.error(error));
+    inputClicked = false;            // asegúrate de que inputClicked esté declarado arriba
+    markers = limpiarMarcadoresMapa(markers);  // y markers también
+  
+    // Toma el primer lugar seleccionado
+    const selectedPlaces = searchBox.getPlaces();
+    if (!selectedPlaces || !selectedPlaces.length) return;
+    const placeResult = lugaresEncontradosEnBusqueda(selectedPlaces, markers, mapa);
+    if (!placeResult || !placeResult.place_id) {
+      console.warn("No se obtuvo place_id de la búsqueda");
+      return;
+    }
+  
+    try {
+      // 1) Detalles del lugar
+      const info = await getInfo(placeResult.place_id);
+  
+      // 2) Geocodifica para centrar y buscar alrededores
+      const coords = await obtenerCoordenadasPorPlaceId(placeResult.place_id);
+  
+      // 3) Muestra marcadores cercanos y actualiza UI
+      await mostrarLugares(coords, mapa, placeResult.name);
+      updateHTML(info);
+    } catch (e) {
+      console.error("Error al obtener info por place_id:", e);
+    }
   });
 
     /* Insertando el dropdown de resultados en el div results */
@@ -123,37 +131,63 @@ const autocompletarCampoDeBusqueda = (coordenadas, mapa) => {
   document.getElementById("btnClose").addEventListener("click", () => $('#containerResultsPlaces').css("display","none") ) // Esconde el div de resultados
 }
 
-export const mostrarLugares = (ubicacion, mapa, name) => {
-  // const lugaresDefault = [];
+export const mostrarLugares = async (ubicacion, mapa, name) => {
+  // Importamos dinámicamente las librerías necesarias
+  const { Place } = await google.maps.importLibrary("places");
 
-  // Crear una solicitud de lugares cercanos
-  var request = {
-    location: ubicacion,
-    radius: 2000, // Radio en metros para buscar lugares cercanos
-    type: null, // Tipo de lugar (puedes cambiarlo a 'restaurant', 'museum', etc.)
-  };
+  // Limpiamos marcadores anteriores
+  searchMarkers = limpiarMarcadoresMapa(searchMarkers);
 
-  // if(lugares.length == 0) lugares = lugaresDefault;
+  // Para cada tipo de lugar en tu array `lugares`:
+  for (const tipo of lugares) {
+    // Hacemos la búsqueda Promise-based
+    const results = await Place.searchNearby({
+      location: ubicacion,
+      radius:   2000,
+      type:     tipo,
+      fields:   ["place_id", "displayName", "geometry", "icon"]
+    });
 
-  // Inicializar el servicio de Places
-  var placesService = new google.maps.places.PlacesService(mapa);
-  searchMarkers = limpiarMarcadoresMapa(searchMarkers)
-
-  for(var lugar of lugares){
-    request.type = lugar;
-    buscarLugares(placesService, request, name);
+    // Y creamos marcadores
+    results.forEach(place => {
+      const marker = crearMarcadorPuntosCercanos(
+        {
+          geometry: { location: place.geometry.location },
+          name:     place.displayName,
+          icon:     place.icon,
+          place_id: place.id
+        },
+        mapa
+      );
+      searchMarkers.push(marker);
+    });
   }
-}
+};
 
-function buscarLugares(placesService, request, name){
-  placesService.nearbySearch(request, function(results, status) {
-    if (status === google.maps.places.PlacesServiceStatus.OK) {
-      for (var i = 0; i < results.length; i++) {
-        searchMarkers.push(crearMarcadorPuntosCercanos(results[i], mapa))
-      }
-    } else {
-      console.error('Error al obtener lugares:', status);
-    }
+async function buscarLugares(request, mapa) {
+  // 1) Importamos la clase Place
+  const { Place } = await google.maps.importLibrary("places");
+
+  // 2) Usamos searchNearby y pedimos explícitamente qué campos queremos
+  const results = await Place.searchNearby({
+    location:   request.location,
+    radius:     request.radius,
+    type:       request.type,
+    fields:     ["place_id", "displayName", "geometry", "icon"]
+  });
+
+  // 3) Creamos marcadores a partir del array devuelto
+  results.forEach(place => {
+    const marker = crearMarcadorPuntosCercanos(
+      {
+        geometry: { location: place.geometry.location },
+        name:     place.displayName,
+        icon:     place.icon,
+        place_id: place.id
+      },
+      mapa
+    );
+    searchMarkers.push(marker);
   });
 }
 

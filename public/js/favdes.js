@@ -22,53 +22,43 @@ async function fetchFavoritePlaces(idTurista) {
 }
 
 // Función para obtener la información de un lugar sin utilizar el mapa
-function getInfo(place) {
-    console.log("getInfo llamada con place:", place);
-    return new Promise((resolve, reject) => {
-      const request = {
-        placeId: place,
-        fields: ["place_id", "name", "formatted_address", "rating", "opening_hours", "formatted_phone_number", "website", "reviews", "photos", "type"],
-      };
-  
-      // Crear un elemento div que no está adjunto al DOM para el servicio Places
-      const service = new google.maps.places.PlacesService(document.createElement('div'));
-      service.getDetails(request, async (place, status) => {
-        if (status === google.maps.places.PlacesServiceStatus.OK) {
-          const imgWidth = 1000;
-          const imgHeight = 1000;
-  
-          const placeInfo = {
-            name: place.name,
-            type: place.types,
-            placeID: place.place_id,
-            address: place.formatted_address,
-            rating: place.rating,
-            opening_hours: place.opening_hours ? place.opening_hours.weekday_text : null, // Ajuste para opening_hours
-            phone_number: place.formatted_phone_number,
-            website: place.website,
-          };
-  
-          if (place.reviews) {
-            placeInfo.reviews = place.reviews.length > 0 ? place.reviews : null;
-          } else {
-            placeInfo.reviews = null;
-          }
-  
-          if (place.photos && place.photos.length > 0) {
-            const photoUrls = place.photos.map((photo) => {
-              return photo.getUrl({ maxWidth: imgWidth, maxHeight: imgHeight });
-            });
-            placeInfo.photoUrls = photoUrls;
-          } else {
-            placeInfo.photoUrls = null;
-          }
-          resolve(JSON.stringify(placeInfo, null, 2));
-        } else {
-          reject("Error al obtener detalles del lugar");
-        }
-      });
-    });
-  }
+async function getInfo(placeId) {
+  console.log("getInfo llamada con place:", placeId);
+
+  const { Place } = await google.maps.importLibrary('places');
+  const place = new Place({ id: placeId, requestedLanguage: 'es' });
+  await place.fetchFields({
+    fields: [
+      'displayName',
+      'formattedAddress',
+      'rating',
+      'regularOpeningHours',
+      'internationalPhoneNumber',
+      'reviews',
+      'photos',
+      'types'
+    ]
+  });
+  const imgWidth = 1000;
+  const imgHeight = 1000;
+  const photoUrls = place.photos
+    ? place.photos.map(photo =>
+        photo.getURI({ maxHeight: imgHeight, maxWidth: imgWidth })
+      )
+    : null;
+  return {
+    name: place.displayName,
+    type: place.types,
+    placeID: place.id,
+    address: place.formattedAddress,
+    rating: place.rating,
+    opening_hours: place.regularOpeningHours?.weekdayText || null,
+    phone_number: place.internationalPhoneNumber || place.nationalPhoneNumber,
+    reviews: place.reviews?.length ? place.reviews : null,
+    photoUrls,
+    type: place.types
+  };
+}
   
 
   function createFavoriteCard(placeInfo) {
@@ -185,20 +175,25 @@ async function displayFavorites() {
           const idTurista = nombreUsuario.getAttribute('data-id-turista');
           
           const favoritePlaces = await fetchFavoritePlaces(idTurista);
+          console.log(favoritePlaces[0])
           const favoritesContainer = document.getElementById('favodes');
   
   if (favoritePlaces && favoritePlaces.length > 0) {
     favoritesContainer.innerHTML = ''; // Limpiar el contenedor antes de añadir nuevas tarjetas
-    for (const place of favoritePlaces) {
-        const placeInfo = await getInfo(place["ID LUGAR"]);
+    /*for (const place of favoritePlaces) {
+        const placeInfo = await getInfo(place["ID MUSEO"]);
         const favoriteCardHtml = createFavoriteCard(placeInfo);
         favoritesContainer.innerHTML += favoriteCardHtml;
-      }
+      }*/
+        const place = favoritePlaces[0]; // o el índice que quieras
+        const placeInfo = await getInfo(place["ID MUSEO"]);
+        const favoriteCardHtml = createFavoriteCard(placeInfo);
+        favoritesContainer.innerHTML += favoriteCardHtml;
   } else {
     favoritesContainer.innerHTML = `
       <div class="no-favorites-message">
-        <p>No hay lugares favoritos agregados aún.</p>
-        <button onclick="location.href='/inicio'">Ir a agregar</button>
+        <p data-i18n="no_favorite_museums">No hay lugares favoritos agregados aún.</p>
+        <button data-i18n="add" onclick="location.href='/inicio'">Ir a agregar</button>
       </div>
     `;
   }

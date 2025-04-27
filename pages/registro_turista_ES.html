@@ -3,39 +3,52 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registro de Usuario</title>
+    <title data-i18n="register">Registro de Usuario</title>
     <link rel="stylesheet" href="styles/normalize.css">
     <link rel="stylesheet" href="styles/style.css">
     <link rel="stylesheet" href="styles/styles_register.css">
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.all.min.js"></script>
+    <script defer src="js/i18n.js"></script>
 </head>
 <body>
+    <div class="containerlanguages">
+        <!-- Selector de idioma -->
+        <div class="lang-switcher">
+            <label for="lang-select" data-i18n="label_select_lang">Idioma:</label>
+            <select id="lang-select">
+                <option value="es">Español</option>
+                <option value="en">English</option>
+                <option value="it">Italiano</option>
+                <option value="fr">Frances</option>
+            </select>
+        </div>
+    </div>
     <div class="container">
         <img src="/assets/icons/Logo.PNG" alt="Logo" class="logo">
-        <h1>Ingresa tus datos</h1>
+        <h1 data-i18n="enter_your_details">Ingresa tus datos</h1>
         <form action="#" method="get" id="loginFormRegister">
-            <input type="text" id="name" name="name" placeholder="Nombre(s)">
-            <input type="text" id="lastname" name="lastname" placeholder="Apellidos">
-            <input type="email" id="email" name="email" placeholder="Correo electrónico">
+            <input type="text" id="name" name="name" placeholder="" data-i18n-placeholder="name_placeholder">
+            <input type="text" id="lastname" name="lastname" placeholder="" data-i18n-placeholder="lastname_placeholder">
+            <input type="email" id="email" name="email" placeholder="" data-i18n-placeholder="email_placeholder">
 
             <div class="password-container">
-                <input type="password" id="password" name="password" placeholder="Contraseña">
+                <input type="password" id="password" name="password" placeholder="" data-i18n-placeholder="password_placeholder">
                 <img src="/assets/icons/Boton ojoA.svg" alt="Mostrar contraseña" id="togglePassword">
             </div>
             <div class="password-container">
-                <input type="password" id="passwordRE" name="passwordRE" placeholder="Confirmar contraseña">
+                <input type="password" id="passwordRE" name="passwordRE" placeholder="" data-i18n-placeholder="confirm_password">
                 <img src="/assets/icons/Boton ojoA.svg" alt="Mostrar contraseña" id="togglePasswordRE">
             </div>
 
             <div class="container-date-gene">
                 <div class="datebirth">
-                    <label for="birthdate">Fecha de nacimiento</label>
-                    <input type="date" id="birthdate" placeholder="Nacimiento">
+                    <label for="birthdate" data-i18n="birthdate_placeholder">Fecha de nacimiento</label>
+                    <input type="date" id="birthdate" placeholder="" data-i18n-placeholder="birthdate_placeholder">
                 </div>
             </div>
 
-            <button type="submit" id="next">Siguiente</button>
+            <button type="submit" id="next" data-i18n="button_next">Siguiente</button>
         </form>
     </div>
     <script src="js/Hide.js"></script>

@@ -2,7 +2,7 @@ import { connectionMySQL } from '../../helpers/connectionMySQL.js'
 
 export class MuseoPlanModel {
   static async obtenerLugaresPorItinerario (idPlan) {
-    const [museosDePlan] = await connectionMySQL.query('select id_Plan_Museo as ID, plan_visita.Nombre as Plan, museo.id_Museo as "ID museo", Posicion as "Posición en itinerario", MetodoTransporte as "Metodo de transporte" from plan_museo INNER JOIN museo ON plan_museo.id_Museo = museo.id_Museo INNER JOIN plan_visita ON plan_museo.id_Plan = plan_visita.id_Plan where plan_museo.id_Plan = ? order by Posicion desc', [idPlan])
+    const [museosDePlan] = await connectionMySQL.query('select id_Plan_Museo as ID, plan_visita.Nombre as Plan, plan_visita.fecha_Creacion as fechaCreacion, museo.id_Museo as "ID MUSEO", Posicion as "Posición en itinerario", MetodoTransporte as "Metodo de transporte" from plan_museo INNER JOIN museo ON plan_museo.id_Museo = museo.id_Museo INNER JOIN plan_visita ON plan_museo.id_Plan = plan_visita.id_Plan where plan_museo.id_Plan = ? order by Posicion desc', [idPlan])
 
     console.log(museosDePlan)
 
@@ -17,7 +17,7 @@ export class MuseoPlanModel {
   }
 
   static async obtenerPrimerLugarItinerarioSinVisitar (idPlan) {
-    const [museoPlan] = await connectionMySQL.query('select id_Plan_Museo as ID, plan_visita.Nombre as "Plan Visita", plan_museo.Estado as "Estado Museo", museo.id_Museo as "ID Museo", Posicion as "Posición en Plan", MetodoTransporte as "Metodo de transporte" from plan_museo INNER JOIN museo ON plan_museo.id_Museo = museo.id_Museo INNER JOIN plan_visita ON plan_museo.id_Plan = plan_visita.id_Plan where plan_museo.id_Plan = ? AND plan_museo.Estado = "S" order by Posicion desc', [idPlan])
+    const [museoPlan] = await connectionMySQL.query('select id_Plan_Museo as ID, plan_visita.Nombre as "Plan Visita", plan_museo.Estado as "Estado Museo", museo.id_Museo as "ID MUSEO", Posicion as "Posición en Plan", MetodoTransporte as "Metodo de transporte" from plan_museo INNER JOIN museo ON plan_museo.id_Museo = museo.id_Museo INNER JOIN plan_visita ON plan_museo.id_Plan = plan_visita.id_Plan where plan_museo.id_Plan = ? AND plan_museo.Estado = "S" order by Posicion desc', [idPlan])
 
     if (museoPlan.length === 0) return false
 
