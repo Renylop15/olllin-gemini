@@ -189,7 +189,7 @@ main{
   top: 0;
   left: 0;
   border-radius: 0px 15px 15px 0px;
-  background-color:  #D63D6C;
+  background-color:  #08979D;
   transition: 0.5s;
   padding: 60px 24px 15vw 24px;
 }
@@ -219,7 +219,7 @@ main{
   top: 1%;
   left: 84%;
   border-radius: 10px 10px 10px 10px;
-  background-color:  #D63D6C;
+  background-color:  #055B5C;
   transition: 0.5s;
   padding: 7px 0px 7px 0px;
 }

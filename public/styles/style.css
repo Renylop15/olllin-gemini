@@ -81,7 +81,7 @@ body{
 .navbar {
     height: 52px;
     flex-shrink: 0;
-    background-color: #D63D6C;
+    background-color: #08979D;
     padding: 0 6%;
     display: flex; 
     justify-content: space-between; 
