@@ -483,7 +483,7 @@ transition: 0.5s;
   .btn-sidebar:active{
     outline-color: transparent !important; /* Elimina el contorno predeterminado en algunos navegadores */
     text-decoration: none !important;
-    background-color: #bf365f;
+    background-color: #08979D;
     -webkit-tap-highlight-color: rgba(0, 0, 0, 0.01);
     border-radius: 10px;
     /*background-color: rgba(0, 0, 0, 0.1);*/
