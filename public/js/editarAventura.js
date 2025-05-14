@@ -191,13 +191,13 @@ function editarAventura(lugares,userCoords,durations){
                 default: break;
             }
             const infoItem={
-                id_Lugar_Itinerario: ili,
+                id_Plan_Museo: ili,
                 MetodoTransporte:modeTravel,
                 Posicion:item.id  
             }
             lugaresEditados.push(infoItem)
         })
-        console.log(lugaresEditados)
+        console.log("lugares Editados:", lugaresEditados)
         lugaresEditados.forEach(async (lugarEditado)=>{
             await fetchEditIti(lugarEditado);
         })

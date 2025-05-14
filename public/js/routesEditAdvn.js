@@ -53,49 +53,42 @@ export function PlaceIdToCoords(placeId) {
   })
 }
 
-function getInfo(placeID) {
-  return new Promise((resolve, reject) => {
+async function getInfo(placeId) {
+  console.log("getInfo llamada con place:", placeId);
 
-    const request = {
-      placeId: placeID,
-      fields: ["place_id","name", "formatted_address", "rating", "opening_hours", "photos"],
-    };
-    const div = document.getElementById('auxPlaces');
-    const service = new google.maps.places.PlacesService(div);
-
-    service.getDetails(request, (place, status) => {
-      if (status === google.maps.places.PlacesServiceStatus.OK) {
-        const imgWidth = 1000; // Especifica el ancho máximo de la imagen
-        const imgHeight = 1000; // Especifica la altura máxima de la imagen
-
-        const placeInfo = {
-          name: place.name,
-          placeID: place.place_id,
-          address: place.formatted_address,
-          rating: place.rating,
-          opening_hours: place.opening_hours,
-        };
-
-        if (place.photos && place.photos.length > 0) {
-          const photoUrls = place.photos.map((photo) => {
-            return photo.getUrl({
-              maxWidth: imgWidth,
-              maxHeight: imgHeight,
-            });
-          });
-          placeInfo.photoUrls = photoUrls;
-        }
-        else{
-          placeInfo.photoUrls = null;
-        }
-        
-        console.log(placeInfo)
-        resolve(placeInfo);
-      } else {
-        reject("Error al obtener detalles del lugar");
-      }
-    });
+  const { Place } = await google.maps.importLibrary('places');
+  const place = new Place({ id: placeId, requestedLanguage: 'es' });
+  await place.fetchFields({
+    fields: [
+      'displayName',
+      'formattedAddress',
+      'rating',
+      'regularOpeningHours',
+      'internationalPhoneNumber',
+      'reviews',
+      'photos',
+      'types'
+    ]
   });
+  const imgWidth = 1000;
+  const imgHeight = 1000;
+  const photoUrls = place.photos
+    ? place.photos.map(photo =>
+        photo.getURI({ maxHeight: imgHeight, maxWidth: imgWidth })
+      )
+    : null;
+  return {
+    name: place.displayName,
+    type: place.types,
+    placeID: place.id,
+    address: place.formattedAddress,
+    rating: place.rating,
+    opening_hours: place.regularOpeningHours?.weekdayText || null,
+    phone_number: place.internationalPhoneNumber || place.nationalPhoneNumber,
+    reviews: place.reviews?.length ? place.reviews : null,
+    photoUrls,
+    type: place.types
+  };
 }
 
 async function getDistTime(places, distances, durations){
@@ -110,44 +103,44 @@ async function getDistTime(places, distances, durations){
     if (previusplaceID == "1") {
       const request = {
         origin: { location: userCoords },
-        destination: { placeId: place['ID lugar'] },
+        destination: { placeId: place['ID MUSEO'] },
         travelMode: travelMode, 
       };
       console.log(userCoords)
-      console.log('destino: '+place['ID lugar']+' en '+travelMode)
+      console.log('destino: '+place['ID MUSEO']+' en '+travelMode)
 
       try{
         const response = await calcDistTime(directionsService,request)
         const leg = response.routes[0].legs[0];
         distance = leg.distance.text;
         duration = leg.duration.text;
-        console.log(`Distancia entre el punto ${userCoords} y ${place['ID lugar']}: ${distance}`);
-        console.log(`Duración entre el punto ${userCoords} y ${place['ID lugar']}: ${duration}`);
+        console.log(`Distancia entre el punto ${userCoords} y ${place['ID MUSEO']}: ${distance}`);
+        console.log(`Duración entre el punto ${userCoords} y ${place['ID MUSEO']}: ${duration}`);
       }catch(error){
-        window.alert(`No se pudo trazar la ruta entre el punto ${previusplaceID} y ${place['ID lugar']} debido a ${error}`);
+        window.alert(`No se pudo trazar la ruta entre el punto ${previusplaceID} y ${place['ID MUSEO']} debido a ${error}`);
       }
     } else {
       const request = {
         origin: { placeId: previusplaceID },
-        destination: { placeId: place['ID lugar'] },
+        destination: { placeId: place['ID MUSEO'] },
         travelMode: travelMode, // Puedes ajustar esto según tus necesidades
       };
-      console.log('origen: '+previusplaceID+' destino: '+place['ID lugar']+ ' en '+travelMode)
+      console.log('origen: '+previusplaceID+' destino: '+place['ID MUSEO']+ ' en '+travelMode)
       try{
         const response = await calcDistTime(directionsService,request)
         const leg = response.routes[0].legs[0];
         distance = leg.distance.text;
         duration = leg.duration.text;
-        console.log(`Distancia entre el punto ${previusplaceID} y ${place['ID lugar']}: ${distance}`);
-        console.log(`Duración entre el punto ${previusplaceID} y ${place['ID lugar']}: ${duration}`);
+        console.log(`Distancia entre el punto ${previusplaceID} y ${place['ID MUSEO']}: ${distance}`);
+        console.log(`Duración entre el punto ${previusplaceID} y ${place['ID MUSEO']}: ${duration}`);
       }catch(error){
-        window.alert(`No se pudo trazar la ruta entre el punto ${previusplaceID} y ${place['ID lugar']} debido a ${error}`);
+        window.alert(`No se pudo trazar la ruta entre el punto ${previusplaceID} y ${place['ID MUSEO']} debido a ${error}`);
       }
     }
   
     distances.push(distance);
     durations.push(duration);
-    previusplaceID = place['ID lugar'];
+    previusplaceID = place['ID MUSEO'];
   }
 }
 
@@ -166,6 +159,7 @@ export function calcDistTime(directionsService, request){
 }
 
 async function updateHTML(placeInfo, listId, idl, travelMode, distance, duration, estado) {
+  console.log(placeInfo, listId, idl, travelMode, distance, duration, estado)
   //const list=document.getElementById("placesList");
     let placeItem = document.createElement("li");
     placeItem.id=listId;
@@ -469,7 +463,7 @@ function initMap() {
     updateDuracionTotal(durations);
     /**************************************************************************************/
     if(adventurePlaces.length>0){
-      document.getElementById('adventureName').innerHTML=adventurePlaces[0]['Itinerario']
+      document.getElementById('adventureName').innerHTML=adventurePlaces[0]['Plan']
       let lugares=adventurePlaces.reverse();
           //si la ubicacion del usuario es el origen
         getUserLocation()
@@ -481,10 +475,10 @@ function initMap() {
           //const ids = ["ChIJ11_XBkz50YURyQoZon1W4T8", "ChIJqQyd1l7z0YURdmHvC97W8jM","ChIJwUqiTCf-0YURelo2pZAozTo"];
           let ids=[];
           lugares.forEach(place => {
-            //console.log(place['ID lugar'])
-            placesPromises.push(getInfo(place['ID lugar']));
+            //console.log(place['ID MUSEO'])
+            placesPromises.push(getInfo(place['ID MUSEO']));
             // Orden original de los placeId en el itinerario
-            ids.push(place['ID lugar'])
+            ids.push(place['ID MUSEO'])
           });
           // Utilizar Promise.all para manejar las promesas
           Promise.all(placesPromises)
@@ -498,7 +492,7 @@ function initMap() {
             infoPlaces.forEach(async (infoPlace,i)=>{
               idl=lugares[i]['ID'];
               travelMode=lugares[i]['Metodo de transporte'];
-              estado=lugares[i]['Estado Lugar']
+              estado=lugares[i]['Estado Museo']
               updateHTML(infoPlace,posicionItinerario,idl,travelMode,distances[i],durations[i],estado);
               previusplaceID = infoPlace.placeID;
               posicionItinerario++;
