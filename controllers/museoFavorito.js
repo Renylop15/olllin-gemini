@@ -20,9 +20,9 @@ export class MuseoFavoritoController {
   }
 
   obtenerLugarFavoritoPorIdLugarDeUnTurista = async (req, res) => {
-    const { id_Lugar, id_Turista } = req.body
+    const { id_Museo, id_Turista } = req.body
 
-    const lugarFavorito = await this.museoFavoritoModel.obtenerLugarFavoritoPorIdLugarDeUnTurista({ entrada: { id_Lugar, id_Turista } })
+    const lugarFavorito = await this.museoFavoritoModel.obtenerLugarFavoritoPorIdLugarDeUnTurista({ entrada: { id_Museo, id_Turista } })
 
     if (lugarFavorito) return res.json(lugarFavorito)
 
@@ -30,32 +30,31 @@ export class MuseoFavoritoController {
   }
 
   crearLugarFavorito = async (req, res) => {
-    const { id_Lugar, Nombre, id_Turista } = req.body
+    const { id_Museo, Nombre, id_Turista } = req.body
 
-    const existeLugarFavorito = await this.museoFavoritoModel.obtenerLugarFavoritoPorIdLugarDeUnTurista({ entrada: { id_Lugar, id_Turista } })
+    const existeLugarFavorito = await this.museoFavoritoModel.obtenerLugarFavoritoPorIdLugarDeUnTurista({ entrada: { id_Museo, id_Turista } })
 
     if (existeLugarFavorito) {
-      const resultado = await this.museoFavoritoModel.eliminarLugarFavorito(existeLugarFavorito.id_Lugar_Favorito)
+      const resultado = await this.museoFavoritoModel.eliminarLugarFavorito(existeLugarFavorito.id_Museo_Favorito)
       return res.json(resultado)
     }
 
-    let existeLugar = await this.museoModel.obtenerLugarPorId(id_Lugar)
+    let existeLugar = await this.museoModel.obtenerLugarPorId(id_Museo)
 
     if (!existeLugar) {
-      existeLugar = await this.museoModel.crearLugar({ entrada: { id_Lugar, Nombre } })
+      existeLugar = await this.museoModel.crearLugar({ entrada: { id_Museo, Nombre } })
     }
-
-    const nuevoLugarFavorito = await this.museoFavoritoModel.crearLugarFavorito({ entrada: { id_Lugar, id_Turista } })
+    const nuevoLugarFavorito = await this.museoFavoritoModel.crearLugarFavorito({ entrada: { id_Museo, id_Turista } })
     res.json(nuevoLugarFavorito)
   }
 
   eliminarLugarFavorito = async (req, res) => {
-    const { id_Lugar, id_Turista } = req.body
+    const { id_Museo, id_Turista } = req.body
 
-    const existeLugarFavorito = await this.museoFavoritoModel.obtenerLugarFavoritoPorIdLugarDeUnTurista({ entrada: { id_Lugar, id_Turista } })
+    const existeLugarFavorito = await this.museoFavoritoModel.obtenerLugarFavoritoPorIdLugarDeUnTurista({ entrada: { id_Museo, id_Turista } })
 
     if (existeLugarFavorito) {
-      const resultado = await this.museoFavoritoModel.eliminarLugarFavorito(existeLugarFavorito.id_Lugar_Favorito)
+      const resultado = await this.museoFavoritoModel.eliminarLugarFavorito(existeLugarFavorito.id_Museo_Favorito)
       return res.json(resultado)
     }
 

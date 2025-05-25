@@ -272,7 +272,7 @@ document.addEventListener('DOMContentLoaded', () => {
           
           Swal.fire({
               title: "¿Estás seguro?",
-              text: "Esta acción borrará este lugar de Favoritos",
+              text: "Esta acción borrará este Museo de Favoritos",
               icon: "warning",
               showCancelButton: true,
               confirmButtonColor: "#65B2C6",
@@ -296,10 +296,11 @@ document.addEventListener('DOMContentLoaded', () => {
       {
         const idTurista = document.getElementById("nombreUsuario").getAttribute('data-id-turista');
         const idLugar = event.target.closest('.favorite-card').querySelector('.info-name').getAttribute('data-placeid');
-
+        const nombreMuseo=event.target.closest('.favorite-card').querySelector('.info-name').textContent.trim();
+        console.log(idTurista, idLugar, nombreMuseo)
         Swal.fire({
             title: "¿Estás seguro?",
-            text: "Esta acción agregara este lugar de Favoritos",
+            text: "Esta acción agregara este Museo a Favoritos",
             icon: "question",
             showCancelButton: true,
             confirmButtonColor: "#65B2C6",
@@ -309,21 +310,47 @@ document.addEventListener('DOMContentLoaded', () => {
         }).then((result) => {
             if (result.isConfirmed) {
                
-                addFavorite(idLugar, idTurista);
+                addFavorite(idLugar, nombreMuseo, idTurista);
             }
         });
       }
+
+      if(event.target.id ==='tuBotonVisitados')
+      {
+        const idTurista = document.getElementById("nombreUsuario").getAttribute('data-id-turista');
+        const idLugar = event.target.closest('.favorite-card').querySelector('.info-name').getAttribute('data-placeid');
+        const nombreMuseo=event.target.closest('.favorite-card').querySelector('.info-name').textContent.trim();
+        console.log(idTurista, idLugar, nombreMuseo)
+        Swal.fire({
+            title: "¿Estás seguro?",
+            text: "Esta acción agregara este Museo a Visitados",
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonColor: "#65B2C6",
+            cancelButtonColor: "#D63D6C",
+            confirmButtonText: "Estoy seguro",
+            cancelButtonText: "Regresar"
+        }).then((result) => {
+            if (result.isConfirmed) {
+               
+                addVisit(idLugar, nombreMuseo, idTurista);
+            }
+        });
+      }
+
   });
 });
 
 
 
-function addFavorite(idLugar, idTurista) {
+function addFavorite(idMuseo, NomLugar, idTurista) {
+  console.log(idMuseo, NomLugar, idTurista)
     fetch('http://localhost:1234/api/lugarFavorito/crearLugarFavorito', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-            id_Lugar: idLugar,
+            id_Museo: idMuseo,
+            Nombre: NomLugar,
             id_Turista: idTurista
         })
     })
@@ -332,7 +359,7 @@ function addFavorite(idLugar, idTurista) {
         console.log('Lugar agregado a favoritos:', data);
   
         Swal.fire({
-            title: "¡Eliminado!",
+            title: "Agregado!",
             text: "El lugar ha sido agregado a Favoritos",
             icon: "success"
         }).then(() => {
@@ -344,12 +371,14 @@ function addFavorite(idLugar, idTurista) {
     });
   }
 
-  function addVisit(idLugar, idTurista) {
+  function addVisit(idMuseo, NomLugar, idTurista) {
+      console.log(idMuseo, NomLugar, idTurista)
     fetch('http://localhost:1234/api/lugarVisitado/crearLugarVisitado', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-            id_Lugar: idLugar,
+            id_Museo: idMuseo,
+            Nombre: NomLugar,
             id_Turista: idTurista
         })
     })
@@ -358,7 +387,7 @@ function addFavorite(idLugar, idTurista) {
         console.log('Lugar agregado a visitados:', data);
   
         Swal.fire({
-            title: "¡Eliminado!",
+            title: "Agregado!",
             text: "El lugar ha sido agregado a Visitados",
             icon: "success"
         }).then(() => {
