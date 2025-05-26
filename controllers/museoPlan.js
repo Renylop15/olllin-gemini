@@ -9,6 +9,15 @@ export class MuseoPlanController {
     res.json(lugaresItinerario)
   }
 
+   obtenerLugarItinerarioPorIdMuseo = async (req, res) =>{
+      const { id_Museo, id_Plan } = req.body
+      const lugarItinerario = await this.museoPlanModel.obtenerLugarItinerarioPorIdMuseo({ entrada: { id_Museo, id_Plan } })
+      
+          if (lugarItinerario) return res.json(lugarItinerario)
+  
+     res.status(404).json({ message: 'Este Museo no está agregado a este itinerario' })
+    }
+
   obtenerLugarItinerarioPorId = async (req, res) => {
     const { id } = req.params
 
@@ -27,7 +36,14 @@ export class MuseoPlanController {
   crearLugarItinerario = async (req, res) => {
     const { id_Museo, Nombre, id_Plan, MetodoTransporte } = req.body
     console.log(req.body)
-    
+    const existeLugarItinerario = await this.museoPlanModel.obtenerLugarItinerarioPorIdMuseo({ entrada: { id_Museo, id_Plan } })
+   
+   if(existeLugarItinerario)
+   {
+    const resultado = await this.museoPlanModel.eliminarLugarItinerario(existeLugarItinerario.id_Plan_Museo)
+    return res.json(resultado)
+  }
+
     let existeLugar = await this.museoModel.obtenerLugarPorId(id_Museo)
 
     if (!existeLugar) {

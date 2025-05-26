@@ -441,7 +441,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (itinerarioButton) {
                 const idPlan = itinerarioButton.getAttribute('data-id-itinerario');
-                //const nombreItinerario = itinerarioButton.getAttribute('data-nombre-itinerario');
+                const nombreItinerario = itinerarioButton.getAttribute('data-nombre-itinerario');
                 console.log(idPlan, idMuseo, nombreMuseo)
                 
                 await addPlaceToItinerary(idPlan, idMuseo, nombreMuseo);
@@ -513,5 +513,5 @@ document.addEventListener('DOMContentLoaded', () => {
 // Inicializar la pantalla de favoritos cuando el DOM esté completamente cargado
 document.addEventListener('DOMContentLoaded', () => {
     console.log("DOMContentLoaded, inicializando pantalla de favoritos");
-    displayFavorites(1);
+    displayFavorites(3);
   });

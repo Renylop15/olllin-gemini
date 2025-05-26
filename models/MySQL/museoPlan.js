@@ -9,6 +9,17 @@ export class MuseoPlanModel {
     return museosDePlan
   }
 
+    static async obtenerLugarItinerarioPorIdMuseo ({entrada}) {
+      const{
+        id_Museo:idMuseo, id_Plan:idPlan
+      }=entrada
+    const [museosDePlan] = await connectionMySQL.query('SELECT `id_Plan_Museo`, `id_Museo`, `id_Plan`, `Posicion`, `MetodoTransporte`, `Estado` FROM `plan_museo` WHERE id_Plan=? and id_Museo =?', [idPlan,idMuseo])
+
+  if (museosDePlan.length === 0) return false
+
+    return museosDePlan
+  }
+
   static async obtenerLugarItinerarioPorId (idMuseoPlan) {
     const [museoPlan] = await connectionMySQL.query('select * from plan_museo where id_Plan_Museo = ?;', [idMuseoPlan])
     if (museoPlan.length === 0) return false
