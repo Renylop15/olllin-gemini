@@ -1,9 +1,11 @@
 
 console.log("iniciandodespli");
 
-
+//FETCH************************************************************************** *//
 // Define la URL de la API para obtener lugares favoritos
 const API_URL = 'http://localhost:1234/api/lugar/';
+const API_URL1 = 'http://localhost:1234/api/itinerario/obtenerItinerarios';
+const API_URL_CREAR_LUGAR_ITINERARIO = 'http://localhost:1234/api/lugarItinerario/crearLugarItinerario';
 
 // Función para obtener los lugares favoritos del usuario
 async function fetchPlaces() {
@@ -19,6 +21,130 @@ async function fetchPlaces() {
         console.error('Error fetching places:', error);
     }
 }
+
+async function addPlaceToItinerary(idPlan, idMuseo, NomLugar) {
+    console.log(idPlan);
+    console.log(idMuseo);
+    console.log(NomLugar);
+    try {
+        const response = await fetch(API_URL_CREAR_LUGAR_ITINERARIO, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                id_Museo: idMuseo,
+                Nombre: NomLugar,
+                id_Plan: idPlan,
+                MetodoTransporte: "DRIVING"
+            })
+        });
+
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        const responseData = await response.json();
+        console.log('Lugar añadido al itinerario:', responseData);
+
+    } catch (error) {
+        console.error('Error al añadir lugar al itinerario:', error);
+    }
+}
+
+async function fetchItineraryPlaces(id_Turista) {
+    console.log("fetchItineraryPlaces llamada con idTurista:", id_Turista);
+    try {
+        const response = await fetch(API_URL1, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id_Turista })
+        });
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        return await response.json();
+    } catch (error) {
+        console.error('Error fetching favorite places:', error);
+    }
+}
+
+function addFavorite(idMuseo, NomLugar, idTurista) {
+  console.log(idMuseo, NomLugar, idTurista)
+    fetch('http://localhost:1234/api/lugarFavorito/crearLugarFavorito', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            id_Museo: idMuseo,
+            Nombre: NomLugar,
+            id_Turista: idTurista
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        console.log('Lugar agregado a favoritos:', data);
+  
+        Swal.fire({
+            title: "Agregado!",
+            text: "El lugar ha sido agregado a Favoritos",
+            icon: "success"
+        }).then(() => {
+            window.location.reload();
+        });
+    })
+    .catch(error => {
+        console.error('Error al agregar lugar a favoritos:', error);
+    });
+  }
+
+  function addVisit(idMuseo, NomLugar, idTurista) {
+      console.log(idMuseo, NomLugar, idTurista)
+    fetch('http://localhost:1234/api/lugarVisitado/crearLugarVisitado', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            id_Museo: idMuseo,
+            Nombre: NomLugar,
+            id_Turista: idTurista
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        console.log('Lugar agregado a visitados:', data);
+  
+        Swal.fire({
+            title: "Agregado!",
+            text: "El lugar ha sido agregado a Visitados",
+            icon: "success"
+        }).then(() => {
+            window.location.reload();
+        });
+    })
+    .catch(error => {
+        console.error('Error al agregar lugar a visitados:', error);
+    });
+  }
+
+function removeFavorite(idLugar, idTurista) {
+  fetch('http://localhost:1234/api/lugarFavorito/eliminarLugarFavorito', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+          id_Lugar: idLugar,
+          id_Turista: idTurista
+      })
+  })
+  .then(response => response.json())
+  .then(data => {
+      console.log('Lugar eliminado de favoritos:', data);
+
+      Swal.fire({
+          title: "¡Eliminado!",
+          text: "El lugar ha sido borrado de Favoritos",
+          icon: "success"
+      }).then(() => {
+          window.location.reload();
+      });
+  })
+  .catch(error => {
+      console.error('Error al eliminar lugar de favoritos:', error);
+  });
+}
+
+//FETCH************************************************************************** *//
 
 // Función para obtener la información de un lugar sin utilizar el mapa
 async function getInfo(placeId) {
@@ -160,7 +286,7 @@ async function getInfo(placeId) {
         </div>
         <div class="body-button-right" style="margin-left: 15px;">
             <div class="favorite-icon" style="align-items: center;">
-                <img src="assets/icons/eliminarIcon.png" id="tuBotonEliminar" width="35px" height="35px" style="margin:0px 4px;">
+                <img src="assets/icons/agregarAItinerario.png" id="tuBotonAgregar" width="35px" height="35px" style="margin:0px 4px;">
             </div>
         </div>
         <div class="body-button-right" style="margin-left: 15px;">
@@ -257,34 +383,75 @@ async function displayFavorites(maxMuseos = Infinity) {
     
   
 
+async function displayIninerary() {
+    setTimeout(async () => {
+        const nombreUsuario = document.getElementById("nombreUsuario");
+        const idTurista = nombreUsuario.getAttribute('data-id-turista');
+        const itinerarios = await fetchItineraryPlaces(idTurista);
+        const itinerariesContainer = document.getElementById('itinerariosDisponibles');
 
+        // Filtrar los itinerarios que no tienen estado "F"
+        const itinerariosFiltrados = itinerarios.filter(itinerario => itinerario.Estado !== 'F');
 
+        if (itinerariosFiltrados && itinerariosFiltrados.length > 0) {
+            itinerariesContainer.innerHTML = itinerariosFiltrados.map(createItineraryList).join('');
+        } else {
+            itinerariesContainer.innerHTML = '<div>No hay itinerarios disponibles.</div>';
+        }
+    }, 250);
+}
 
+function createItineraryList(itinerario, index) {
+    return `
+        <li>
+            <button id="itinerarioID-${index}" class="dropdown-item" data-id-itinerario="${itinerario.ID}" data-nombre-itinerario="${itinerario.Nombre}">
+                <img src="assets/icons/agregarIcon2.png" width="24px" height="24px">
+                ${itinerario.Nombre}
+            </button>
+        </li>
+    `;
+}
+
+function showDone(nombreLugar, NombreItinerario) {
+    Swal.fire({
+        icon: "success",
+        title: `¡Se ha agregado ${nombreLugar} a tu aventura ${NombreItinerario}!`, 
+        showConfirmButton: false,
+        timer: 1500,
+    });
+}
 
 document.addEventListener('DOMContentLoaded', () => {
   const container = document.getElementById('museodes'); // Asegúrate de usar el ID real de tu contenedor
 
   container.addEventListener('click', function(event) {
-      if (event.target.id === 'tuBotonEliminar') {
-          const idTurista = document.getElementById("nombreUsuario").getAttribute('data-id-turista');
-          const idLugar = event.target.closest('.favorite-card').querySelector('.info-name').getAttribute('data-placeid');
+      if (event.target.id === 'tuBotonAgregar') {
+          //const idTurista = document.getElementById("nombreUsuario").getAttribute('data-id-turista');
+          const idMuseo = event.target.closest('.favorite-card').querySelector('.info-name').getAttribute('data-placeid');
+          const nombreMuseo=event.target.closest('.favorite-card').querySelector('.info-name').textContent.trim();
+            var modal = new bootstrap.Modal(document.getElementById('nuevaAventuraModal'));
+            modal.show();
+        displayIninerary();
+            document.getElementById('itinerariosDisponibles').addEventListener('click', async (event) => {
+        if (event.target && event.target.matches("button.dropdown-item")) {
+            // Extraer el índice del ID del botón
+            const buttonId = event.target.id;
+            const index = buttonId.split('-')[1];
+            const itinerarioButton = document.getElementById(`itinerarioID-${index}`);
 
-          
-          Swal.fire({
-              title: "¿Estás seguro?",
-              text: "Esta acción borrará este Museo de Favoritos",
-              icon: "warning",
-              showCancelButton: true,
-              confirmButtonColor: "#65B2C6",
-              cancelButtonColor: "#D63D6C",
-              confirmButtonText: "Estoy seguro",
-              cancelButtonText: "Regresar"
-          }).then((result) => {
-              if (result.isConfirmed) {
-                 
-                  removeFavorite(idLugar, idTurista);
-              }
-          });
+            if (itinerarioButton) {
+                const idPlan = itinerarioButton.getAttribute('data-id-itinerario');
+                //const nombreItinerario = itinerarioButton.getAttribute('data-nombre-itinerario');
+                console.log(idPlan, idMuseo, nombreMuseo)
+                
+                await addPlaceToItinerary(idPlan, idMuseo, nombreMuseo);
+                showDone(nombreMuseo, nombreItinerario);
+            }
+        }
+        
+
+    });
+
       }
 
       if (event.target.id === 'agreIti') {
@@ -341,89 +508,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
-
-
-function addFavorite(idMuseo, NomLugar, idTurista) {
-  console.log(idMuseo, NomLugar, idTurista)
-    fetch('http://localhost:1234/api/lugarFavorito/crearLugarFavorito', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            id_Museo: idMuseo,
-            Nombre: NomLugar,
-            id_Turista: idTurista
-        })
-    })
-    .then(response => response.json())
-    .then(data => {
-        console.log('Lugar agregado a favoritos:', data);
-  
-        Swal.fire({
-            title: "Agregado!",
-            text: "El lugar ha sido agregado a Favoritos",
-            icon: "success"
-        }).then(() => {
-            window.location.reload();
-        });
-    })
-    .catch(error => {
-        console.error('Error al agregar lugar a favoritos:', error);
-    });
-  }
-
-  function addVisit(idMuseo, NomLugar, idTurista) {
-      console.log(idMuseo, NomLugar, idTurista)
-    fetch('http://localhost:1234/api/lugarVisitado/crearLugarVisitado', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            id_Museo: idMuseo,
-            Nombre: NomLugar,
-            id_Turista: idTurista
-        })
-    })
-    .then(response => response.json())
-    .then(data => {
-        console.log('Lugar agregado a visitados:', data);
-  
-        Swal.fire({
-            title: "Agregado!",
-            text: "El lugar ha sido agregado a Visitados",
-            icon: "success"
-        }).then(() => {
-            window.location.reload();
-        });
-    })
-    .catch(error => {
-        console.error('Error al agregar lugar a visitados:', error);
-    });
-  }
-
-function removeFavorite(idLugar, idTurista) {
-  fetch('http://localhost:1234/api/lugarFavorito/eliminarLugarFavorito', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-          id_Lugar: idLugar,
-          id_Turista: idTurista
-      })
-  })
-  .then(response => response.json())
-  .then(data => {
-      console.log('Lugar eliminado de favoritos:', data);
-
-      Swal.fire({
-          title: "¡Eliminado!",
-          text: "El lugar ha sido borrado de Favoritos",
-          icon: "success"
-      }).then(() => {
-          window.location.reload();
-      });
-  })
-  .catch(error => {
-      console.error('Error al eliminar lugar de favoritos:', error);
-  });
-}
 
 
 // Inicializar la pantalla de favoritos cuando el DOM esté completamente cargado

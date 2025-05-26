@@ -30,7 +30,7 @@ export class MuseoPlanModel {
     } = entrada
 
     try {
-      const [museosPlan] = await connectionMySQL.query('select * from plan_museo order by Posicion desc;')
+      const [museosPlan] = await connectionMySQL.query('select * from plan_museo where id_Plan = ? order by Posicion desc;',[idPlan])
       let establecerPosicion = 0
       if (museosPlan.length !== 0) {
         establecerPosicion = museosPlan[0].Posicion + 1

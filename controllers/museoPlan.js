@@ -25,16 +25,16 @@ export class MuseoPlanController {
   }
 
   crearLugarItinerario = async (req, res) => {
-    const { id_Lugar, Nombre } = req.body
+    const { id_Museo, Nombre, id_Plan, MetodoTransporte } = req.body
     console.log(req.body)
     
-    let existeLugar = await this.museoModel.obtenerLugarPorId(id_Lugar)
+    let existeLugar = await this.museoModel.obtenerLugarPorId(id_Museo)
 
     if (!existeLugar) {
-      existeLugar = await this.museoModel.crearLugar({ entrada: { id_Lugar, Nombre } })
+      existeLugar = await this.museoModel.crearLugar({ entrada: { id_Museo, Nombre } })
     }
     
-    const nuevoItinerario = await this.museoPlanModel.crearLugarItinerario({ entrada: req.body })
+    const nuevoItinerario = await this.museoPlanModel.crearLugarItinerario({ entrada: {id_Museo, id_Plan, MetodoTransporte}})
 
     res.send(nuevoItinerario)
   }
