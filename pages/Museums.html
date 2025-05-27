@@ -108,6 +108,26 @@
     </div>
   </div>
 </div>
+
+<div class="modal fade" id="newPlanModal" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalLabel">Crear Nuevo Plan de Visita</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+            <form id="formNuevaAventura" method="post">
+                <div class="mb-3">
+                    <label for="nombreItinerario" class="form-label" data-i18n="itinerary_name">Nombre del Itinerario</label>
+                    <input type="text" class="form-control" id="nombreItinerario">
+                </div>
+                <button type="submit" class="btn btn-primary" data-i18n="create">Crear</button>
+            </form>
+      </div>
+    </div>
+  </div>
+</div>
     <script src="js/toogle_modal.js"></script>
     <script src="js/expandir.js"></script>
     <script src="js/expandir-weekend.js"></script>
