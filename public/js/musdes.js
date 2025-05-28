@@ -570,5 +570,5 @@ document.addEventListener('DOMContentLoaded', () => {
 // Inicializar la pantalla de favoritos cuando el DOM esté completamente cargado
 document.addEventListener('DOMContentLoaded', () => {
     console.log("DOMContentLoaded, inicializando pantalla de favoritos");
-    displayFavorites(1);
+    displayFavorites(4);
   });

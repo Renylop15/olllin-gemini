@@ -214,12 +214,12 @@ async function updateItineraryState(idItinerario) {
     }
 }
 
-async function finalizeItineraryState(idItinerario) {
+async function finalizeItineraryState(idPlan) {
     try {
         const response = await fetch('http://localhost:1234/api/itinerario/editarEstadoItinerario', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id_Itinerario: idItinerario, Estado: 'F' })
+            body: JSON.stringify({ id_Plan: idPlan, Estado: 'F' })
         });
         if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
         const data = await response.json();
