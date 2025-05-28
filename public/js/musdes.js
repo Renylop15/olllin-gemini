@@ -492,8 +492,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error(`HTTP error! status: ${res.status}`);
             }
 
-            const resultado = await res.text();
-            console.log(resultado);
+        const { id_Plan: idPlan, mensaje } = await res.json();
+        console.log(mensaje, 'Nuevo id_Plan:', idPlan);
+
+        // Llamamos a tu función pasando el idPlan recién creado
+        await addPlaceToItinerary(idPlan, idMuseo, nombreMuseo);
+        showDone(nombreMuseo, nombreItinerario);
 
             setTimeout(function() {
                 window.location.reload();
@@ -566,5 +570,5 @@ document.addEventListener('DOMContentLoaded', () => {
 // Inicializar la pantalla de favoritos cuando el DOM esté completamente cargado
 document.addEventListener('DOMContentLoaded', () => {
     console.log("DOMContentLoaded, inicializando pantalla de favoritos");
-    displayFavorites(3);
+    displayFavorites(1);
   });

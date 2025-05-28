@@ -18,11 +18,16 @@ export class PlanVisitaController {
     res.status(404).json({ message: 'plan de visita no encontrado' })
   }
 
-  crearItinerario = async (req, res) => {
-    const nuevoItinerario = await this.planModel.crearItinerario({ entrada: req.body })
-
-    res.send(nuevoItinerario)
-  }
+  crearItinerario = async (req, res) => { 
+    try{
+      const nuevoItinerario = await this.planModel.crearItinerario({ entrada: req.body })
+      res.status(201).json(nuevoItinerario);
+    }
+    catch(error) 
+    {
+      res.status(500).json({ error: 'Error al crear el plan de visita' });
+    }
+  };
 
   eliminarItinerario = async (req, res) => {
     const resultado = await this.planModel.eliminarItinerario(req.body.id_Itinerario)

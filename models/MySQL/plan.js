@@ -20,12 +20,26 @@ export class PlanModel {
     } = entrada
 
     try {
-      await connectionMySQL.query('insert into plan_visita (id_Turista, Nombre) values(?, ?);', [idTurista, Nombre])
-    } catch (error) {
+      const [planesExistentes] = await connectionMySQL.query(
+      'SELECT id_Plan FROM plan_visita WHERE id_Turista = ? AND Nombre = ?',
+      [idTurista, Nombre]
+    );
+
+    if (planesExistentes.length > 0) {
+      // Ya existe: devuelve el id existente
+      return {
+        mensaje: 'El plan ya existía, se reutilizó.',
+        id_Plan: planesExistentes[0].id_Plan
+      };
+    }
+      const [resultado] = await connectionMySQL.query('insert into plan_visita (id_Turista, Nombre) values(?, ?);', [idTurista, Nombre])
+    return {
+      mensaje: 'Plan de Visita creado con éxito',
+      id_Plan: resultado.insertId
+    };
+  } catch (error) {
       throw new Error(error)
     }
-
-    return 'Plan de Visita creado con éxito'
   }
 
   static async eliminarItinerario (idPlan) {
