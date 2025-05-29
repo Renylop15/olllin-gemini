@@ -288,12 +288,12 @@ async function performDeletion(idItinerario) {
 }
 
 
-async function fetchFirstPlaceOfItinerary(idItinerario) {
+async function fetchFirstPlaceOfItinerary(idPlan) {
     try {
         const response = await fetch('http://localhost:1234/api/lugarItinerario/obtenerLugaresItinerario', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id_Itinerario: idItinerario })
+            body: JSON.stringify({ idPlan })
         });
         if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
         const lugares = await response.json();

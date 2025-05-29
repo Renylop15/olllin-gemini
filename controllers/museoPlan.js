@@ -5,7 +5,7 @@ export class MuseoPlanController {
   }
 
   obtenerLugaresPorItinerario = async (req, res) => {
-    const lugaresItinerario = await this.museoPlanModel.obtenerLugaresPorItinerario(req.body.id_Itinerario)
+    const lugaresItinerario = await this.museoPlanModel.obtenerLugaresPorItinerario(req.body.idPlan)
     res.json(lugaresItinerario)
   }
 

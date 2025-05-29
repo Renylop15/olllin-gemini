@@ -1,17 +1,15 @@
 import { getUserLocation } from "../ARCY-imports/getUserLocation.js"
 import { rutaIti } from "../ARCY-imports/rutas.js"
 
-import { crearMarcadorEnMapa, crearMarcadorPuntosCercanos, limpiarMarcadoresMapa, lugaresEncontradosEnBusqueda, obtenerCoordenadasPorPlaceId, obtenerUnLugarConId, updateHTML } from "../ARCY-imports/utilidadesMapa.js"
-
 const API_URL = 'http://localhost:1234/api/lugarItinerario/obtenerLugaresItinerario';
 const API_URL_STATEI = 'http://localhost:1234/api/lugarItinerario/editarEstadoLugarItinerario';
-const API_URL_ITINERARIOS = 'http://localhost:1234/api/itinerario/obtenerItinerarios';
 
-let mapa; 
-let directionsService = new google.maps.DirectionsService();
-let directionsRenderer = new google.maps.DirectionsRenderer();
+let mapa;
+let directionsService
+let directionsRenderer
+
   // Crear una solicitud de geocodificación
-async function initMap() {
+/*async function initMap() {
     try {
         const userLocation = await getUserLocation();
 
@@ -35,6 +33,41 @@ async function initMap() {
 
         directionsRenderer.setMap(mapa);
     } catch (error) {
+        console.error('Error al inicializar el mapa:', error);
+    }
+}*/
+async function initMap() {
+     try {
+        const userLocation = await getUserLocation();
+  const htmlMapa = document.getElementById('map')
+    var opcionesMapa = {
+      zoom: 16, // Nivel de zoom
+      center: userLocation, // Centro del mapa
+      disableDefaultUI: true,
+      styles: [
+        {
+          featureType: 'poi',
+          elementType: 'labels',
+          stylers: [{ visibility: 'off' }],
+        },
+      ],
+    };
+    const { Map } = google.maps.importLibrary("maps");
+    mapa = new Map(htmlMapa, opcionesMapa);
+    //let marcador = crearMarcadorEnMapa(ubicacion)
+    //marcador.setMap(mapa)
+    //autocompletarCampoDeBusqueda(ubicacion, mapa);
+    //mostrarLugares(ubicacion, mapa, null);
+    //coordenadasActuales = ubicacion;
+    //filtrosTemporal(mapa);
+
+    //const parametros = new URLSearchParams(window.location.search).get("placeId");
+
+    //if(parametros){
+      //hayUnFavorito(parametros, mapa)
+    //}
+
+}catch (error) {
         console.error('Error al inicializar el mapa:', error);
     }
 }
@@ -62,13 +95,13 @@ function getTime(originCoords, destCords, mode){
   } 
 
 // Función para obtener los lugares Itinerario del usuario
-async function fetchItineraryPlaces(id_Itinerario) {
-    console.log("fetchItineraryPlaces llamada con idItinerario:", id_Itinerario);
+async function fetchItineraryPlaces(idPlan) {
+    console.log("fetchItineraryPlaces llamada con idItinerario:", idPlan);
     try {
         const response = await fetch(API_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id_Itinerario })
+            body: JSON.stringify({ idPlan })
         });
         if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
         return await response.json();
@@ -77,14 +110,14 @@ async function fetchItineraryPlaces(id_Itinerario) {
     }
 }
 
-async function fetchStateItinerary(IdLugarItinerario){
-    console.log("fetchStateItinerary llamada con IdLugarItinerario:",IdLugarItinerario);
+async function fetchStateItinerary(idPlanMuseo){
+    console.log("fetchStateItinerary llamada con IdLugarItinerario:",idPlanMuseo);
     try{
         const response =await fetch(API_URL_STATEI,{
             method:'POST',
             headers:{'Content-Type':'application/json'},
             body: JSON.stringify({
-                id_Lugar_Itinerario: IdLugarItinerario,
+                id_Plan_Museo: idPlanMuseo,
                 Estado: 'V'})
         });
         if(!response.ok)throw new Error(`HTTP error! status: ${response.status}`);
@@ -94,12 +127,12 @@ async function fetchStateItinerary(IdLugarItinerario){
     }
 }
 
-async function updateItineraryState(idItinerario) {
+async function updateItineraryState(idPlan) {
     try {
         const response = await fetch('http://localhost:1234/api/itinerario/editarEstadoItinerario', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id_Itinerario: idItinerario, Estado: 'F' })
+            body: JSON.stringify({ id_Plan: idPlan, Estado: 'F' })
         });
         if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
         const data = await response.json();
@@ -109,14 +142,14 @@ async function updateItineraryState(idItinerario) {
     }
 }
 
-async function fetchStateOItinerary(IdLugarItinerario){
-    console.log("fetchStateItinerary llamada con IdLugarItinerario:",IdLugarItinerario);
+async function fetchStateOItinerary(idPlanMuseo){
+    console.log("fetchStateItinerary llamada con IdLugarItinerario:",idPlanMuseo);
     try{
         const response =await fetch(API_URL_STATEI,{
             method:'POST',
             headers:{'Content-Type':'application/json'},
             body: JSON.stringify({
-                id_Lugar_Itinerario: IdLugarItinerario,
+                id_Plan_Museo: idPlanMuseo,
                 Estado: 'O'})
         });
         if(!response.ok)throw new Error(`HTTP error! status: ${response.status}`);
@@ -157,17 +190,17 @@ const MostrarValores = async () => {
         const lugarInicial = lugaresItinerario.find(lugar => lugar['Posición en itinerario'] === i);
         
  
-        if (lugarInicial && lugarInicial['Estado Lugar']==='S') {
+        if (lugarInicial && lugarInicial['Estado Museo']==='S') {
 
-            document.getElementById('nombreAventura').textContent = lugarInicial.Itinerario;           
+            document.getElementById('nombreAventura').textContent = lugarInicial.Plan;           
 
-            const placeId = lugarInicial['ID lugar'];
+            const placeId = lugarInicial['ID MUSEO'];
             const lugarInfo = await getInfo(placeId);
 
 
             if(i<lugaresItinerario.length-1){
             const lugarSiguiente = lugaresItinerario.find(lugar => lugar['Posición en itinerario'] === i+1);
-            const placeIdS = lugarSiguiente['ID lugar'];
+            const placeIdS = lugarSiguiente['ID MUSEO'];
             console.log(placeIdS);
             document.getElementById("btnLlegar").textContent = 'He Llegado';
             lugarInfoS = await getInfo(placeIdS);
@@ -197,14 +230,14 @@ const MostrarValores = async () => {
             }
             else{
                 const lugarAnterior = lugaresItinerario.find(lugar => lugar['Posición en itinerario'] === i-1);
-                const placeIdA = lugarAnterior['ID lugar'];
+                const placeIdA = lugarAnterior['ID MUSEO'];
                 const lugarInfoA = await getInfo(placeIdA);
                 const nombreLugarElementA = document.getElementById('nombreLugarOrigen');
 
                 nombreLugarElementA.dataset.latitud = lugarInfoA.coordinates.lat;
                 nombreLugarElementA.dataset.longitud = lugarInfoA.coordinates.lng;
                 console.log(lugarInfoA.name, lugarInfo.name);
-                if(lugarAnterior['Estado Lugar'] === 'O')
+                if(lugarAnterior['Estado Museo'] === 'O')
                 {
                     console.log("Anterior omitido")
                     nombreLugarElementA.textContent= "Tu ubicación";
@@ -227,7 +260,7 @@ const MostrarValores = async () => {
 
             }
             
-            console.log(lugarInicial['Estado Lugar'], lugarInicial['ID']);
+            console.log(lugarInicial['Estado Museo'], lugarInicial['ID']);
             await ShowDone(lugarInfo.name, lugarInicial['ID'], lugarInfoS && lugarInfoS.name, lugares);
             i++;
         } else {
@@ -242,8 +275,11 @@ const MostrarValores = async () => {
 document.addEventListener('DOMContentLoaded', async function () {
     console.log("DOMContentLoaded, inicializando pantalla de itinerarios");
     initMap();
+    const { DirectionsService, DirectionsRenderer } = await google.maps.importLibrary("routes");
+      directionsService = new DirectionsService();
+    directionsRenderer = new DirectionsRenderer();
+    directionsRenderer.setMap(mapa);
     MostrarValores();
-    //eliminarCookie('miDato');
 });
 
 async function ShowDone(nombreLugar, IdLugarItinerario, nombreLugarSig, lugares){  
@@ -313,7 +349,7 @@ else{
             console.log(lugares.length);
             
             const lugarDes = lugares.find(lugar => lugar['Posición en itinerario'] === 0);
-            const lugarActualizados = await fetchItineraryPlaces(lugarDes['ID itinerario']);
+            const lugarActualizados = await fetchItineraryPlaces(lugarDes['ID Plan']);
 
 
             while(i<=lugares.length-1)
@@ -321,14 +357,14 @@ else{
 
                 const lugarAct=lugarActualizados.find(lugar => lugar['Posición en itinerario'] === i);
                 console.log("Hola soy: ", i);
-                console.log(lugarAct['Estado Lugar']==='V');
-                console.log(lugarAct['ID itinerario']);
-                if(lugarAct['Estado Lugar']!=='S')
+                console.log(lugarAct['Estado Museo']==='V');
+                console.log(lugarAct['ID Plan']);
+                if(lugarAct['Estado Museo']!=='S')
                 {
                     if(i===lugarActualizados.length-1)
                     {
-                        console.log(lugarAct['ID itinerario']);
-                        const StateItinerary = await updateItineraryState(lugarAct['ID itinerario']);
+                        console.log(lugarAct['ID Plan']);
+                        const StateItinerary = await updateItineraryState(lugarAct['ID Plan']);
                         console.log(StateItinerary);                       
                         break;
                     }
@@ -341,7 +377,7 @@ else{
             }
             Swal.fire({
                 icon: "success",
-                title: `Tu Aventura "${lugarDes['Itinerario']}" ha llegado a su fin `, 
+                title: `Tu Aventura "${lugarDes['Plan']}" ha llegado a su fin `, 
                 showConfirmButton: true,
                 confirmButtonColor: "#65B2C6",
             }).then((result)=>{
@@ -371,19 +407,19 @@ else{
                     console.log(lugares.length);
                     
                     const lugarDes = lugares.find(lugar => lugar['Posición en itinerario'] === 0);
-                    const lugarActualizados = await fetchItineraryPlaces(lugarDes['ID itinerario']);
+                    const lugarActualizados = await fetchItineraryPlaces(lugarDes['ID Plan']);
                     while(i<=lugares.length-1)
                     {
         
                         const lugarAct=lugarActualizados.find(lugar => lugar['Posición en itinerario'] === i);
                         console.log("Hola soy: ", i);
-                        console.log(lugarAct['ID itinerario']);
-                        if(lugarAct['Estado Lugar']!=='S')
+                        console.log(lugarAct['ID Plan']);
+                        if(lugarAct['Estado Museo']!=='S')
                         {
                             if(i===lugarActualizados.length-1)
                             {
-                                console.log(lugarAct['ID itinerario']);
-                                const StateItinerary = await updateItineraryState(lugarAct['ID itinerario']);
+                                console.log(lugarAct['ID Plan']);
+                                const StateItinerary = await updateItineraryState(lugarAct['ID Plan']);
                                 console.log(StateItinerary);                       
                                 
                                 break;
@@ -393,7 +429,7 @@ else{
                     }
                     Swal.fire({
                         icon: "success",
-                        title: `Tu Aventura "${lugarDes['Itinerario']}" ha llegado a su fin `, 
+                        title: `Tu Aventura "${lugarDes['Plan']}" ha llegado a su fin `, 
                         showConfirmButton: true,
                         confirmButtonColor: "#65B2C6",
                     }).then((result)=>{
@@ -414,29 +450,56 @@ function eliminarCookie(cookieName) {
     document.cookie = cookieName + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
 }
 
-function getInfo(placeID) {
-    return new Promise((resolve, reject) => {
-        const request = {
-            placeId: placeID,
-            fields: ["name", "geometry"]
-        };
-        const div = document.getElementById('auxPlaces');
-        const service = new google.maps.places.PlacesService(div);
+async function getInfo(placeId) {
+    console.log("getInfo llamada con place:", placeId);
 
-        service.getDetails(request, (place, status) => {
-            if (status === google.maps.places.PlacesServiceStatus.OK) {
-                const placeInfo = {
-                    name: place.name,
-                    coordinates: {
-                        lat: place.geometry.location.lat(),
-                        lng: place.geometry.location.lng()
-                    }
-                };
-                
-                resolve(placeInfo);
-            } else {
-                reject("Error al obtener detalles del lugar: " + status);
-            }
-        });
+    const { Place } = await google.maps.importLibrary('places');
+    const place = new Place({ id: placeId, requestedLanguage: 'es' });
+
+    await place.fetchFields({
+        fields: [
+            'displayName',
+            'formattedAddress',
+            'rating',
+            'regularOpeningHours',
+            'internationalPhoneNumber',
+            'reviews',
+            'photos',
+            'types',
+            'location' 
+        ]
     });
+
+    const imgWidth = 1000;
+    const imgHeight = 1000;
+    const photoUrls = place.photos
+        ? place.photos.map(photo =>
+            photo.getURI({ maxHeight: imgHeight, maxWidth: imgWidth })
+        )
+        : null;
+
+
+    const lat = place.location?.lat();
+    const lng = place.location?.lng();
+
+    if (lat === undefined || lng === undefined) {
+        console.warn('No se pudo obtener coordenadas para el lugar:', place);
+    }
+
+    return {
+        name: place.displayName,
+        type: place.types,
+        placeID: place.id,
+        address: place.formattedAddress,
+        rating: place.rating,
+        opening_hours: place.regularOpeningHours?.weekdayText || null,
+        phone_number: place.internationalPhoneNumber || place.nationalPhoneNumber,
+        reviews: place.reviews?.length ? place.reviews : null,
+        photoUrls,
+        coordinates: {
+            lat,
+            lng
+        }
+    };
 }
+

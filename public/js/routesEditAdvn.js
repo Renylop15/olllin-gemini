@@ -374,14 +374,14 @@ if(placeInfo.opening_hours != null){
 }
   
 // Función para obtener los lugares en la aventura del usuario
-async function fetchAdventurePlaces(idItinerario) {
-  //console.log("fetchAdventurePlaces llamada con id_Itinerario:", idItinerario);
+async function fetchAdventurePlaces(idPlan) {
+  //console.log("fetchAdventurePlaces llamada con id_Itinerario:", idPlan);
 
   try {
       const response = await fetch('http://localhost:1234/api/lugarItinerario/obtenerLugaresItinerario', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({id_Itinerario: `${idItinerario}`})
+          body: JSON.stringify({idPlan})
       });
       if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
       return await response.json();
@@ -391,9 +391,9 @@ async function fetchAdventurePlaces(idItinerario) {
 }
 
 // Función para obtener los datos del itinerario
-async function fetchAdventureData(idItinerario) {
+async function fetchAdventureData(idPlan) {
   try {
-      const response = await fetch(`http://localhost:1234/api/itinerario/${idItinerario}`, {
+      const response = await fetch(`http://localhost:1234/api/itinerario/${idPlan}`, {
           method: 'GET',
           headers: { 'Content-Type': 'application/json' },
       });
@@ -436,8 +436,8 @@ export function updateDuracionTotal(array){
 
 function initMap() {
   setTimeout(async function(){
-    const idItinerario=miDato;
-    const adventureData = await fetchAdventureData(idItinerario);
+    const idPlan=miDato;
+    const adventureData = await fetchAdventureData(idPlan);
     console.log(adventureData)
     //Cambiar botones si el estado del itinerario es F (finalizado)
     if(adventureData['Estado']==="F"){
@@ -448,7 +448,7 @@ function initMap() {
                               <b>Volver</b> 
                             </a>`;
     }
-    const adventurePlaces = await fetchAdventurePlaces(idItinerario);
+    const adventurePlaces = await fetchAdventurePlaces(idPlan);
     console.log("Adventures info: ",adventurePlaces)
     /**************************************************************************************/
     let lugarestmp = [...adventurePlaces];
