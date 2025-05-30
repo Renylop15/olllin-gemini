@@ -37,39 +37,19 @@ let directionsRenderer
     }
 }*/
 async function initMap() {
-     try {
         const userLocation = await getUserLocation();
-  const htmlMapa = document.getElementById('map')
-    var opcionesMapa = {
-      zoom: 16, // Nivel de zoom
-      center: userLocation, // Centro del mapa
-      disableDefaultUI: true,
-      styles: [
+    const { Map } = await google.maps.importLibrary("maps");
+    mapa = new Map(document.getElementById("map"),{
+        center:userLocation,
+        zoom: 16,
+        styles: [
         {
           featureType: 'poi',
           elementType: 'labels',
           stylers: [{ visibility: 'off' }],
         },
       ],
-    };
-    const { Map } = google.maps.importLibrary("maps");
-    mapa = new Map(htmlMapa, opcionesMapa);
-    //let marcador = crearMarcadorEnMapa(ubicacion)
-    //marcador.setMap(mapa)
-    //autocompletarCampoDeBusqueda(ubicacion, mapa);
-    //mostrarLugares(ubicacion, mapa, null);
-    //coordenadasActuales = ubicacion;
-    //filtrosTemporal(mapa);
-
-    //const parametros = new URLSearchParams(window.location.search).get("placeId");
-
-    //if(parametros){
-      //hayUnFavorito(parametros, mapa)
-    //}
-
-}catch (error) {
-        console.error('Error al inicializar el mapa:', error);
-    }
+    });
 }
 
 
@@ -111,7 +91,6 @@ async function fetchItineraryPlaces(idPlan) {
 }
 
 async function fetchStateItinerary(idPlanMuseo){
-    console.log("fetchStateItinerary llamada con IdLugarItinerario:",idPlanMuseo);
     try{
         const response =await fetch(API_URL_STATEI,{
             method:'POST',
@@ -143,7 +122,6 @@ async function updateItineraryState(idPlan) {
 }
 
 async function fetchStateOItinerary(idPlanMuseo){
-    console.log("fetchStateItinerary llamada con IdLugarItinerario:",idPlanMuseo);
     try{
         const response =await fetch(API_URL_STATEI,{
             method:'POST',
@@ -275,6 +253,7 @@ const MostrarValores = async () => {
 document.addEventListener('DOMContentLoaded', async function () {
     console.log("DOMContentLoaded, inicializando pantalla de itinerarios");
     initMap();
+
     const { DirectionsService, DirectionsRenderer } = await google.maps.importLibrary("routes");
       directionsService = new DirectionsService();
     directionsRenderer = new DirectionsRenderer();
@@ -286,12 +265,14 @@ async function ShowDone(nombreLugar, IdLugarItinerario, nombreLugarSig, lugares)
     return new Promise(async(resolve)=>{
     let Omitir=document.getElementById("btnOmitir");
     let Llegar=document.getElementById("btnLlegar");
-    Omitir.addEventListener('click',function(){
+    Omitir.addEventListener('click',function onOmitir(){
+        Omitir.removeEventListener('click', onOmitir);
         window.location.href="/aventuras_proximas";
         resolve();
-    });
+    }, { once: true });
 
-Llegar.addEventListener('click',function(){
+Llegar.addEventListener('click',function onLlegar(){
+      Llegar.removeEventListener('click', onLlegar);
     if(nombreLugar && nombreLugarSig){
     Swal.fire({
     title: `¿Haz llegado a ${nombreLugar} ?`,
@@ -304,7 +285,9 @@ Llegar.addEventListener('click',function(){
     cancelButtonText: "Omitir"
 }).then(async(result) => {
     if (result.isConfirmed) {
+        console.time('visit-museum');
         const LugarModifiedV = await fetchStateItinerary(IdLugarItinerario);
+        console.timeEnd('visit-museum');
         console.log(LugarModifiedV);
         resolve();
     }
@@ -318,9 +301,11 @@ Llegar.addEventListener('click',function(){
             cancelButtonColor: "#D63D6C",
             confirmButtonText: "Omitir",
             cancelButtonText: "Cancelar"
-        }).then(async(result)=>{
-            if(result.isConfirmed){
+        }).then(async(result1)=>{
+            if(result1.isConfirmed){
+                console.time('omit-museum');
                 const LugarModified = await fetchStateOItinerary(IdLugarItinerario);
+                console.timeEnd('omit-museum');
                 console.log(LugarModified);
                 resolve();
             }
@@ -440,7 +425,7 @@ else{
         }
     });
 }
-});
+}, { once: true });
 });
 }
 
