@@ -1,4 +1,9 @@
 const API_URL = 'http://localhost:1234/api/lugarItinerario/obtenerLugaresItinerario';
+let placesService; 
+let miDato = document.cookie.split('; ').find(row => row.startsWith('miDato='));
+miDato = miDato ? miDato.split('=')[1] : null;
+
+console.log(miDato);
 
 const getUserLocation = () => {
   return new Promise((resolve, reject) => {
@@ -50,61 +55,77 @@ function getTime(originCoords, destCords, mode){
     });
   } 
 
-async function getBestTransport(originCoords, destCoords, placeId) {
+function parseDurationToMinutes(text) {
+  let total = 0;
+  const hourMatch = text.match(/(\d+)\s*h/);
+  const minMatch  = text.match(/(\d+)\s*min/);
+
+  if (hourMatch) total += parseInt(hourMatch[1], 10) * 60;
+  if (minMatch)  total += parseInt(minMatch[1], 10);
+
+  return total;
+}
+
+
+
+async function getBestTransport(originCoords, destCoords, placeId, id_Plan_Museo) {
   const modes = ['DRIVING', 'WALKING', 'BICYCLING', 'TRANSIT'];
   const durations = [];
 
   for (let mode of modes) {
     try {
       const durationText = await getTime(originCoords, destCoords, mode);
-      const durationInMin = parseFloat(durationText.split(' ')[0]);
-      durations.push({ mode, duration: durationInMin, placeId });
+      const durationInMin = parseDurationToMinutes(durationText);
+      durations.push({id_Plan_Museo, placeId, mode, duration: durationInMin });
+
     } catch (e) {
       console.warn(e);
     }
   }
-
+  console.log(durations)
   durations.sort((a, b) => a.duration - b.duration);
   return durations[0]; // { mode: 'WALKING', duration: 14 }
 }
 
-  async function getInfo(placeId) {
-    console.log("getInfo llamada con place:", placeId);
-    const { Place } = await google.maps.importLibrary('places');
-    const place = new Place({ id: placeId, requestedLanguage: 'es' });
+async function getInfo(placeId) {
+  // 1) Importa la librería places (solo la primera vez que la necesites)
+  const { Place } = await google.maps.importLibrary('places');
 
-    await place.fetchFields({
-        fields: [
-            'displayName',
-            'location' 
-        ]
-    });
-    const lat = place.location?.lat();
-    const lng = place.location?.lng();
-    if (lat === undefined || lng === undefined) {
-        console.warn('No se pudo obtener coordenadas para el lugar:', place);
-    }
-    return {
-        name: place.displayName,
-        placeID: place.id,
-        coordinates: {
-            lat,
-            lng
-        }
-    };
+  // 2) Crea la instancia de Place
+  const place = new Place({ id: placeId, requestedLanguage: 'es' });
+
+  // 3) Pide SOLO estos dos campos: displayName y location
+  await place.fetchFields({
+    fields: [
+      'displayName', // nombre legible
+      'location'     // coordenadas LatLng
+    ]
+  });
+
+  // 4) Extrae lat y lng de place.location
+  const lat = place.location.lat();
+  const lng = place.location.lng();
+
+  // 5) Devuelve el objeto con la forma que tu resto de código espera
+  return {
+    name: place.displayName,
+    placeId,
+    coordinates: { lat, lng }
+  };
 }
 
 async function calcularMetodosYSeleccionarMejor(lugares, originCoords) {
   const MuseumMetodo = [];
 
   for (let lugar of lugares) {
+    const IDPlanMuseo = lugar['ID'];
     const placeId = lugar['ID MUSEO'];
     const lugarInfo = await getInfo(placeId);
     const destinoCoords = lugarInfo.coordinates;
-    const mejorMetodo = await getBestTransport(originCoords, destinoCoords, placeId);
+    const mejorMetodo = await getBestTransport(originCoords, destinoCoords, placeId, IDPlanMuseo);
     MuseumMetodo.push(mejorMetodo);
   }
-
+  console.log(MuseumMetodo)
   MuseumMetodo.sort((a, b) => a.duration - b.duration);
   return MuseumMetodo[0]; // Devuelve el mejor de ese paso
 }
@@ -114,9 +135,10 @@ const OrdenarValores = async () => {
   const lugares = await fetchItineraryPlaces(miDato);
   let LugaresCopy = [...lugares]; // copia independiente
   const coordenadasActualesOrigen = await getUserLocation();
+  console.log(coordenadasActualesOrigen)
 
   let i = 0;
-  while (LugaresCopy.length > 0) {
+  while (lugares.length > 0) {
     let originCoords;
 
     if (i === 0) {
@@ -127,79 +149,65 @@ const OrdenarValores = async () => {
       originCoords = lugarInfo.coordinates;
     }
 
-    const mejorOpcion = await calcularMetodosYSeleccionarMejor(LugaresCopy, originCoords);
-    betterMuseums.push(mejorOpcion);
+    const mejorOpcion = await calcularMetodosYSeleccionarMejor(lugares, originCoords);
+    console.log(mejorOpcion)
+    betterMuseums.push({
+      id_Plan_Museo:mejorOpcion.id_Plan_Museo,
+      MetodoTransporte:mejorOpcion.mode,
+      Posicion:i,
+      placeId: mejorOpcion.placeId
+    });
 
     // Eliminar museo ya elegido
-    const indexToRemove = LugaresCopy.findIndex(
+    const indexToRemove = lugares.findIndex(
       m => m['ID MUSEO'] === mejorOpcion.placeId
     );
     if (indexToRemove !== -1) {
-      LugaresCopy.splice(indexToRemove, 1);
+      console.log(lugares.splice(indexToRemove, 1))
     }
 
     i++;
   }
 
   console.log(betterMuseums);
+
+  return betterMuseums
 };
 
-/*const OrdenarValores = async () => {
 
-let betterMuseums = []
-const lugares = await fetchItineraryPlaces(miDato);
-const LugaresCopy = lugares
-const coordenadasActualesOrigen = await getUserLocation();
-var i=0;
-while(i< lugares.length)
-{
-let originCoords
-    if(betterMuseums.length===0 && i===0)
-    {
-        originCoords = coordenadasActualesOrigen;
-       let MuseumMetodo = []
-        for(var j=0; j<LugaresCopy.length; j++)
-        {
-        let lugarActual
-        lugarActual =LugaresCopy[j];
-        placeId = lugarActual['ID MUSEO'];
-        const lugarInfo = await getInfo(placeId)
-        const destinoCoords = lugarInfo.coordinates;
-        MuseumMetodo [j] = await getBestTransport(originCoords, destinoCoords, placeId);
-        }
-        MuseumMetodo.sort((a, b) => a.duration - b.duration);
-        betterMuseums[i]=MuseumMetodo[i];
-        const mejorPlaceId = betterMuseums[i]['placeId']; // O el campo correcto si es 'ID MUSEO'
-        const indexToRemove = LugaresCopy.findIndex(m => m['ID MUSEO'] === mejorPlaceId);
-        if (indexToRemove !== -1) {
-            LugaresCopy.splice(indexToRemove, 1);
-        }
-        i++
-    }else{
-        let MuseumMetodo = []
-        const placeIdA = betterMuseums[i-1].placeId;
-        const lugarInfoA = await getInfo(placeIdA)
-        const originCoords = lugarInfoA.coordinates;
-        for(var j=0; j<LugaresCopy.length; j++)
-        {
-        let lugarActual
-        lugarActual =LugaresCopy[j];
-        placeId = lugarActual['ID MUSEO'];
-        const lugarInfo = await getInfo(placeId)
-        const destinoCoords = lugarInfo.coordinates;
-        MuseumMetodo [j] = await getBestTransport(originCoords, destinoCoords, placeId);
-        }
-        MuseumMetodo.sort((a, b) => a.duration - b.duration);
-        betterMuseums[i]=MuseumMetodo[i];
-        const mejorPlaceId = betterMuseums[i]['placeId']; // O el campo correcto si es 'ID MUSEO'
-        const indexToRemove = LugaresCopy.findIndex(m => m['ID MUSEO'] === mejorPlaceId);
-        if (indexToRemove !== -1) {
-            LugaresCopy.splice(indexToRemove, 1);
-        }
-        i++
+async function fetchEditIti(betterMuseums){
+    try {
+        const response = await fetch('http://localhost:1234/api/lugarItinerario/editarLugarItinerario', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(betterMuseums)
+        });
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        return await response.json();
+    } catch (error) {
+        console.error('Error fetching delete adventure places:', error);
     }
 }
-console.log(betterMuseums);
-  }*/
 
+const organizar = document.getElementById('btnOrg');
+organizar.addEventListener('click', async function() {
+  let overlay = document.getElementById('loadingOverlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'loadingOverlay';
+    overlay.innerHTML = `
+      <div class="spinner"></div>
+      <p>Actualizando itinerario…</p>
+    `;
+    document.body.appendChild(overlay);
+  }
 
+  overlay.classList.add('active');
+
+  const betterMuseums = await OrdenarValores(); 
+
+  for (let museo of betterMuseums) {
+    await fetchEditIti(museo);
+  }
+  location.reload();
+});
