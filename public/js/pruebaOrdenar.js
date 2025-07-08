@@ -189,8 +189,71 @@ async function fetchEditIti(betterMuseums){
     }
 }
 
+/*function obtenerHoraActual() {
+  const ahora = new Date();
+
+  const horas = String(ahora.getHours()).padStart(2, '0');
+  const minutos = String(ahora.getMinutes()).padStart(2, '0');
+  const segundos = String(ahora.getSeconds()).padStart(2, '0');
+
+  return `${horas}:${minutos}:${segundos}`;
+}*/
+/*
+function sePuedeLlegar(minutosEstimados, horaCierre) {
+  const ahora = new Date();
+
+  // Calcular la hora estimada de llegada
+  const llegadaEstimada = new Date(ahora.getTime() + minutosEstimados * 60000);
+
+  // Crear objeto Date para la hora de cierre (hoy mismo)
+  const [horasCierre, minutosCierre] = horaCierre.split(':').map(Number);
+  const cierre = new Date();
+  cierre.setHours(horasCierre, minutosCierre, 0, 0);
+
+  // Comparar llegada vs cierre
+  if (llegadaEstimada > cierre) {
+    return {
+      puedeLlegar: false,
+      mensaje: '❌ No se puede llegar antes del cierre del museo.'
+    };
+  }
+
+  // Verificar si hay al menos 1 hora para recorrer
+  const tiempoDisponibleMin = (cierre - llegadaEstimada) / 60000;
+
+  if (tiempoDisponibleMin < 60) {
+    return {
+      puedeLlegar: true,
+      suficienteTiempo: false,
+      mensaje: `⚠️ Se puede llegar antes del cierre, pero solo quedarían ${Math.floor(tiempoDisponibleMin)} minutos para recorrer el museo.`
+    };
+  }
+
+  return {
+    puedeLlegar: true,
+    suficienteTiempo: true,
+    mensaje: '✅ Se puede llegar a tiempo y hay al menos 1 hora disponible para la visita.'
+  };
+}
+*/
+
+
 const organizar = document.getElementById('btnOrg');
 organizar.addEventListener('click', async function() {
+//const resultado = sePuedeLlegar(120, "18:30");
+//console.log(resultado.mensaje);
+
+   Swal.fire({
+    title: "¿Estás seguro?",
+                text: "Esta accion editara el orden de los Museos en el Plan",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#65B2C6",
+                cancelButtonColor: "#D63D6C",
+                confirmButtonText: "Estoy seguro",
+                cancelButtonText: "Regresar"
+   }).then(async(result) => {
+    if (result.isConfirmed) {
   let overlay = document.getElementById('loadingOverlay');
   if (!overlay) {
     overlay = document.createElement('div');
@@ -210,4 +273,6 @@ organizar.addEventListener('click', async function() {
     await fetchEditIti(museo);
   }
   location.reload();
+  }
+});
 });

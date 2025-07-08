@@ -142,6 +142,52 @@ miDato = miDato ? miDato.split('=')[1] : null;
 
 console.log(miDato);
 
+function sePuedeLlegar(minutosEstimados, horaCierre) {
+  const ahora = new Date();
+
+  // Calcular la hora estimada de llegada
+  const llegadaEstimada = new Date(ahora.getTime() + minutosEstimados * 60000);
+
+  // Crear objeto Date para la hora de cierre (hoy mismo)
+  const [horasCierre, minutosCierre] = horaCierre.split(':').map(Number);
+  const cierre = new Date();
+  cierre.setHours(horasCierre, minutosCierre, 0, 0);
+
+  // Comparar llegada vs cierre
+  if (llegadaEstimada > cierre) {
+    return {
+      puedeLlegar: false,
+      mensaje: '❌ No se puede llegar antes del cierre del museo.'
+    };
+  }
+
+  // Verificar si hay al menos 1 hora para recorrer
+  const tiempoDisponibleMin = (cierre - llegadaEstimada) / 60000;
+
+  if (tiempoDisponibleMin < 60) {
+    return {
+      puedeLlegar: true,
+      suficienteTiempo: false,
+      mensaje: `⚠️ Se puede llegar antes del cierre, pero solo quedarían ${Math.floor(tiempoDisponibleMin)} minutos para recorrer el museo.`
+    };
+  }
+
+  return {
+    puedeLlegar: true,
+    suficienteTiempo: true,
+    mensaje: '✅ Se puede llegar a tiempo y hay al menos 1 hora disponible para la visita.'
+  };
+}
+
+function parseDurationToMinutes(durationText) {
+    let hours = 0, mins = 0;
+    const hMatch = durationText.match(/(\d+)\s*h/);
+    const mMatch = durationText.match(/(\d+)\s*min/);
+    if (hMatch) hours = parseInt(hMatch[1], 10);
+    if (mMatch) mins = parseInt(mMatch[1], 10);
+    return hours * 60 + mins;
+}
+
 const MostrarValores = async () => {
     try {
         const lugares= await fetchItineraryPlaces(miDato);
@@ -205,6 +251,32 @@ const MostrarValores = async () => {
                 const duration = await getTime(coordenadasActualesOrigen, destinoCoords, travelMode);
                 document.getElementById("length").textContent = duration;
                 rutaIti(directionsService, directionsRenderer, coordenadasActualesOrigen, mapa, travelMode);
+                const minutosEstimados = parseDurationToMinutes(duration);
+                console.log(minutosEstimados)
+                    // Evaluar si se puede llegar
+                    const { puedeLlegar, suficienteTiempo, mensaje } = sePuedeLlegar(minutosEstimados, "13:45");
+
+                    // Mostrar alerta si no cabe o si cabe pero poco tiempo
+                    if (!puedeLlegar || !suficienteTiempo) {
+                    const resp = await Swal.fire({
+                        icon: puedeLlegar ? 'warning' : 'error',
+                        title: mensaje,
+                        text: puedeLlegar
+                        ? '¿Deseas continuar de todas maneras o omitir este museo?'
+                        : '¿Deseas omitir este museo y continuar?',
+                        showDenyButton: true,
+                        confirmButtonText: 'Continuar',
+                        denyButtonText: 'Omitir museo'
+                    });
+
+                    if (resp.isDenied) {
+                        await fetchStateOItinerary(lugarInicial['ID']);
+                        i++;
+                        continue;
+                    }
+                    // Si confirma, continua normalmente
+                    }
+                
             }
             else{
                 const lugarAnterior = lugaresItinerario.find(lugar => lugar['Posición en itinerario'] === i-1);
@@ -223,6 +295,31 @@ const MostrarValores = async () => {
                     const duration = await getTime(coordenadasActualesO, destinoCoords, travelMode);
                     document.getElementById("length").textContent = duration;
                     rutaIti(directionsService, directionsRenderer, coordenadasActualesO, mapa, travelMode);
+                    const minutosEstimados = parseDurationToMinutes(duration);
+                        // Evaluar si se puede llegar
+                        const { puedeLlegar, suficienteTiempo, mensaje } = sePuedeLlegar(minutosEstimados, "16:30");
+
+                        // Mostrar alerta si no cabe o si cabe pero poco tiempo
+                        if (!puedeLlegar || !suficienteTiempo) {
+                        const resp = await Swal.fire({
+                            icon: puedeLlegar ? 'warning' : 'error',
+                            title: mensaje,
+                            text: puedeLlegar
+                            ? '¿Deseas continuar de todas maneras o omitir este museo?'
+                            : '¿Deseas omitir este museo y continuar?',
+                            showDenyButton: true,
+                            confirmButtonText: 'Continuar',
+                            denyButtonText: 'Omitir museo'
+                        });
+
+                        if (resp.isDenied) {
+                            await fetchStateOItinerary(lugarInicial['ID']);
+                            i++;
+                            continue;
+                        }
+                        // Si confirma, continua normalmente
+                        }
+                    
                 }
                 else{
                     console.log("Anterior no omitido")
@@ -234,11 +331,37 @@ const MostrarValores = async () => {
                         const duration = await getTime(coordenadasActuales, destinoCoords, travelMode);
                         document.getElementById("length").textContent = duration;
                         rutaIti(directionsService, directionsRenderer, coordenadasActuales, mapa, travelMode);
-                }
+                        const minutosEstimados = parseDurationToMinutes(duration);
+                        console.log(minutosEstimados)
+                            // Evaluar si se puede llegar
+                            const { puedeLlegar, suficienteTiempo, mensaje } = sePuedeLlegar(minutosEstimados, "14:10");
+
+                            // Mostrar alerta si no cabe o si cabe pero poco tiempo
+                            if (!puedeLlegar || !suficienteTiempo) {
+                            const resp = await Swal.fire({
+                                icon: puedeLlegar ? 'warning' : 'error',
+                                title: mensaje,
+                                text: puedeLlegar
+                                ? '¿Deseas continuar de todas maneras o omitir este museo?'
+                                : '¿Deseas omitir este museo y continuar?',
+                                showDenyButton: true,
+                                confirmButtonText: 'Continuar',
+                                denyButtonText: 'Omitir museo'
+                            });
+
+                            if (resp.isDenied) {
+                                await fetchStateOItinerary(lugarInicial['ID']);
+                                i++;
+                                continue;
+                            }
+                            // Si confirma, continua normalmente
+                            }
+                        
+                        }
 
             }
             
-            console.log(lugarInicial['Estado Museo'], lugarInicial['ID']);
+            console.log(lugarInicial['Estado Museo'], lugarInicial['ID'], lugarInfo.coordinates);
             await ShowDone(lugarInfo.name, lugarInicial['ID'], lugarInfoS && lugarInfoS.name, lugares);
             i++;
         } else {
@@ -248,6 +371,7 @@ const MostrarValores = async () => {
     } catch (error) {
         console.error('Error en MostrarValores:', error);
     }
+
 }
 
 document.addEventListener('DOMContentLoaded', async function () {
@@ -261,6 +385,18 @@ document.addEventListener('DOMContentLoaded', async function () {
     MostrarValores();
 });
 
+function distanceInMeters(coord1, coord2) {
+  const toRad = deg => deg * Math.PI / 180;
+  const R = 6371000; // radio Tierra en metros
+  const dLat = toRad(coord2.lat - coord1.lat);
+  const dLng = toRad(coord2.lng - coord1.lng);
+  const a = Math.sin(dLat/2)**2 +
+            Math.cos(toRad(coord1.lat)) * Math.cos(toRad(coord2.lat)) *
+            Math.sin(dLng/2)**2;
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
+
 async function ShowDone(nombreLugar, IdLugarItinerario, nombreLugarSig, lugares){  
     return new Promise(async(resolve)=>{
     let Omitir=document.getElementById("btnOmitir");
@@ -272,7 +408,6 @@ async function ShowDone(nombreLugar, IdLugarItinerario, nombreLugarSig, lugares)
     }, { once: true });
 
 Llegar.addEventListener('click',function onLlegar(){
-      Llegar.removeEventListener('click', onLlegar);
     if(nombreLugar && nombreLugarSig){
     Swal.fire({
     title: `¿Haz llegado a ${nombreLugar} ?`,
@@ -414,7 +549,7 @@ else{
                     }
                     Swal.fire({
                         icon: "success",
-                        title: `Tu Aventura "${lugarDes['Plan']}" ha llegado a su fin `, 
+                        title: `Tu Plan de Visita "${lugarDes['Plan']}" ha llegado a su fin `, 
                         showConfirmButton: true,
                         confirmButtonColor: "#65B2C6",
                     }).then((result)=>{
