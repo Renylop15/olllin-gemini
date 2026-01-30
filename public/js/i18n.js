@@ -9,15 +9,16 @@ const translations = {
       birthdate_placeholder:  "Fecha de nacimiento",
       home:                   "Inicio",
       LogIn:                  "Inicio de Sesión",
-      label_select_lang:      "Idioma:",
-      heading:                "Accede a tu cuenta",
+      label_select_lang:      "IDIOMA :",
+      heading:                "Inicia sesión con tu cuenta",
       heading_Admin:          "Accede a tu cuenta de Administrador de museo",
       email_placeholder:      "Correo electrónico",
       password_placeholder:   "Contraseña",
       link_recover:           "No recuerdo mi contraseña",
       text_no_account:        "¿No tienes una cuenta?",
       button_register:        "Regístrate",
-      button_next:            "Siguiente",
+      button_next:            "Iniciar sesión",
+      button_register2:       "Registrarse",
       greeting_hello:         "Hola,",
       visit_plans:            "Planes de Visita",
       favorite_museums:       "Museos Favoritos",
@@ -40,7 +41,8 @@ const translations = {
       add:                    "Ir a agregar",
       update_data:            "Actualizar Datos",
       account_settings:       "Configuración de Cuenta",
-      delete_account:         "Borrar cuenta"
+      delete_account:         "Borrar cuenta",
+      museums_list:          "Listado de Museos"
     },
 
     en: {
@@ -52,15 +54,16 @@ const translations = {
       birthdate_placeholder:  "Birthdate",
       home      :             "Home",
       LogIn:                  "Sign In",
-      label_select_lang:      "Language:",
-      heading:                "Access your account",
+      label_select_lang:      "LANGUAGE :",
+      heading:                "Log in with your account",
       heading_Admin:          "Access your museum administrator account",
       email_placeholder:      "Email address",
       password_placeholder:   "Password",
       link_recover:           "I forgot my password",
       text_no_account:        "Don't have an account?",
       button_register:        "Register",
-      button_next:            "Next",
+      button_next:            "Login",
+      button_register2:       "Register",
       greeting_hello:         "Hello,",
       visit_plans:            "Visit Plans",
       favorite_museums:       "Favorite Museums",
@@ -83,7 +86,8 @@ const translations = {
       add:                    "Go add",
       update_data:            "Update Data",
       account_settings:       "Account Settings",
-      delete_account:         "Delete Account"
+      delete_account:         "Delete Account",
+      museums_list:           "Museums List"
     },
 
     it: {
@@ -95,15 +99,16 @@ const translations = {
         birthdate_placeholder:  "Data di nascita",
         home:                   "Inizio",
         LogIn:                  "Accesso all'account",
-        label_select_lang:      "Lingua:",
-        heading:                "Accedi al tuo account",
+        label_select_lang:      "LINGUA :",
+        heading:                "Accedi con il tuo account",
         heading_Admin:          "Accedi al tuo account da amministratore del museo",
         email_placeholder:      "Indirizzo email",
         password_placeholder:   "Password",
         link_recover:           "Password dimenticata?",
         text_no_account:        "Non hai un account?",
         button_register:        "Registrati",
-        button_next:            "Avanti",
+        button_next:            "Login",
+        button_register2:       "Registro",
         greeting_hello:       "Ciao,",
         visit_plans:          "Piani di visita",
         favorite_museums:     "Musei Preferiti",
@@ -126,7 +131,8 @@ const translations = {
         add:                  "Vai ad aggiungere",
         update_data:          "Aggiorna i dati",
         account_settings:     "Impostazioni account",
-        delete_account:       "Elimina account"
+        delete_account:       "Elimina account",
+        museums_list:         "Elenco dei musei"
       },
 
       fr: {
@@ -138,15 +144,16 @@ const translations = {
         birthdate_placeholder:  "Date de naissance",
         home:                   "Accueil",
         LogIn:                  "Connexion à votre compte",
-        label_select_lang:      "Langue :",
-        heading:                "Accédez à votre compte",
+        label_select_lang:      "LANGUE :",
+        heading:                "Connectez-vous avec votre compte",
         heading_Admin:          "Accédez à votre compte d'administrateur du musée",
         email_placeholder:      "Adresse e-mail",
         password_placeholder:   "Mot de passe",
         link_recover:           "Mot de passe oublié?",
         text_no_account:        "Vous n'avez pas de compte ?",
         button_register:        "Inscrivez-vous",
-        button_next:            "Suivant",
+        button_next:            "Se connecter",
+        button_register2:       "Registre",
         greeting_hello:         "Bonjour,",
         visit_plans:            "Plans de visite",
         favorite_museums:       "Musées Préférés",
@@ -169,7 +176,8 @@ const translations = {
         add:                    "Aller ajouter",
         update_data:            "Mettre à jour les données",
         account_settings:       "Paramètres du compte",
-        delete_account:         "Supprimer le compte"
+        delete_account:         "Supprimer le compte",
+        museums_list:           "Liste des musées"
       }
   };
   

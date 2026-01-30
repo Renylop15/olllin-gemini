@@ -1,6 +1,8 @@
 const API_URL = 'http://localhost:1234/api/itinerario/obtenerItinerarios';
+const API_URL1 = 'http://localhost:1234/api/lugarItinerario/obtenerLugaresItinerario';
+const API_URL_STATEI = 'http://localhost:1234/api/lugarItinerario/editarEstadoLugarItinerario';
 
-// Función para obtener los lugares favoritos del usuario
+// Función para obtener los itinerarios del usuario
 async function fetchItineraryPlaces(id_Turista) {
     console.log("fetchItineraryPlaces llamada con idTurista:", id_Turista);
     try {
@@ -13,6 +15,21 @@ async function fetchItineraryPlaces(id_Turista) {
         return await response.json();
     } catch (error) {
         console.error('Error fetching favorite places:', error);
+    }
+}
+
+async function fetchItineraryPlaces1(idPlan) {
+    console.log("fetchItineraryPlaces llamada con idItinerario:", idPlan);
+    try {
+        const response = await fetch(API_URL1, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ idPlan })
+        });
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        return await response.json();
+    } catch (error) {
+        console.error('Error fetching LugarItinerario places:', error);
     }
 }
 
@@ -33,6 +50,7 @@ async function displayFavorites() {
 
             // Usar forEach para obtener tanto el itinerario como su índice
             itinerarios.forEach(async (itinerario, index) => {
+                console.log("Itinerario actual:", itinerario);
                 const zeroItinerario = await fetchFirstPlaceOfItinerary(itinerario.ID);
 
                 // Verifica si el itinerario está vacío
@@ -44,9 +62,12 @@ async function displayFavorites() {
                 }
 
                 var idPlace = zeroItinerario['ID MUSEO'];
+                var stateMuseum = zeroItinerario['Estado Museo'];
+                
                 console.log(idPlace);
 
                 // Obtener información del lugar utilizando el ID del lugar
+                if(itinerario.Estado !=='F'){
                 try {
                     const placeInfo = await getInfo(idPlace);
                     const itineraryCard = createItineraryCard(itinerario, index, placeInfo.name, placeInfo.photoUrls); // Pasar el nombre del lugar
@@ -54,6 +75,7 @@ async function displayFavorites() {
                 } catch (error) {
                     console.error('Error obteniendo información del lugar:', error);
                 }
+            }
             });
         } else {
             itinerariesContainer.innerHTML = `
@@ -198,6 +220,14 @@ function crearCookieYedit(index) {
     window.location.href = 'editar_aventura';
 }
 
+function goToMuseums(itineraryId) {
+    // (Opcional) guardar el itinerario activo
+    localStorage.setItem("activeItinerary", itineraryId);
+
+    // Redirigir
+    window.location.href = "/museums";
+}
+
 // Función para actualizar el estado del itinerario
 async function updateItineraryState(idItinerario) {
     try {
@@ -234,6 +264,16 @@ async function finalizeItinerary(index) {
     const NomItim = document.getElementById(`NombreItinerario-${index}`);
     const ItID = NomItim.getAttribute("dataset-NomItim");
     await finalizeItineraryState(ItID);
+        const lugares = await fetchItineraryPlaces1(ItID);
+        console.log("Lugares del itinerario finalizado:", lugares);
+    // 3. Marcar como Omitidos los que no estén visitados
+    if (Array.isArray(lugares)) {
+        for (const lugar of lugares) {
+            if (lugar["Estado Museo"] !== 'V') {
+                await fetchStateOItinerary(lugar.ID);
+            }
+        }
+    }
     // Aquí puedes agregar cualquier lógica adicional después de finalizar el itinerario
     displayFavorites();
 }
@@ -342,22 +382,42 @@ async function getInfo(placeId) {
     };
   }
 
-
+async function fetchStateOItinerary(idPlanMuseo){
+    try{
+        const response =await fetch(API_URL_STATEI,{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({
+                id_Plan_Museo: idPlanMuseo,
+                Estado: 'O'})
+        });
+        if(!response.ok)throw new Error(`HTTP error! status: ${response.status}`);
+        return await response.json();
+    }catch(error){
+        console.error('Error fetching LugarItinerario:', error);
+    }
+}
 
 function createEmptyItineraryCard(itinerario) {
     console.log(itinerario.fecha_Creacion,itinerario.ID)
     let deleteButtonHTML = getDeleteButtonHTML(itinerario.ID);
     // Aquí puedes personalizar el aspecto de la tarjeta para un itinerario vacío
     return `
-    <div class="cardsAP" style="background-color: #C0CBCD; border: 1px solid black;">
-        <div class="cardHeader">
-            ${deleteButtonHTML}
-            <span class="cardName">${itinerario.Nombre}</span>
-            <span class="cardDate">Creación: ${new Date(itinerario.fecha_Creacion).toLocaleDateString()}</span>
+    <div class="cardsAP" style="background-color: #C0CBCD;">
+        <div class="itinerary-content" style="flex:1;">    
+            <div class="cardHeader">
+                ${deleteButtonHTML}
+                <span class="cardName">${itinerario.Nombre}</span>
+                <span class="cardDate">Creación: ${new Date(itinerario.fecha_Creacion).toLocaleDateString()}</span>
+            </div>
+            <div class="cardMain">
+                <div class="boldTextUbication ">Este plan de visita está vacío.</div>
+            </div>
         </div>
-        <div class="cardMain">
-            <div class="boldTextUbication ">Este itinerario está vacío.</div>
+        <div class="add-place-btn" style="width:30px; height:30px; border-radius:50%; background-color:#FFDF8F; display:flex; justify-content:center; align-items:center; cursor:pointer;" onclick="goToMuseums('${itinerario.ID}')">
+            <img src="assets/icons/agregarIcon2.png" style="width:30px; height:30px;" alt="Agregar">
         </div>
+        
     </div>
     `;
 }

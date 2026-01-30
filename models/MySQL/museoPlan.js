@@ -2,7 +2,34 @@ import { connectionMySQL } from '../../helpers/connectionMySQL.js'
 
 export class MuseoPlanModel {
   static async obtenerLugaresPorItinerario (idPlan) {
-    const [museosDePlan] = await connectionMySQL.query('select id_Plan_Museo as ID, plan_visita.id_Plan as "ID Plan", plan_visita.Nombre as Plan, plan_museo.Estado as "Estado Museo", plan_visita.fecha_Creacion as fechaCreacion, museo.id_Museo as "ID MUSEO", Posicion as "Posición en itinerario", MetodoTransporte as "Metodo de transporte" from plan_museo INNER JOIN museo ON plan_museo.id_Museo = museo.id_Museo INNER JOIN plan_visita ON plan_museo.id_Plan = plan_visita.id_Plan where plan_museo.id_Plan = ? order by Posicion desc', [idPlan])
+    const [museosDePlan] = await connectionMySQL.query(`select 
+id_Plan_Museo as ID, 
+plan_visita.id_Plan as "ID Plan", 
+plan_visita.Nombre as Plan, 
+plan_museo.Estado as "Estado Museo", 
+plan_visita.fecha_Creacion as fechaCreacion, 
+museo.id_Museo as "ID MUSEO", 
+Posicion as "Posición en itinerario", 
+MetodoTransporte as "Metodo de transporte",
+JSON_UNQUOTE(JSON_EXTRACT(museo.Informacion_JSON, "$.HorariosByDay.Lunes[0].HorarioIn")) AS HoraApertura_Lunes,
+JSON_UNQUOTE(JSON_EXTRACT(museo.Informacion_JSON, "$.HorariosByDay.Lunes[0].HorarioOut")) AS HoraCierre_Lunes,
+JSON_UNQUOTE(JSON_EXTRACT(museo.Informacion_JSON, "$.HorariosByDay.Martes[0].HorarioIn")) AS HoraApertura_Martes,
+JSON_UNQUOTE(JSON_EXTRACT(museo.Informacion_JSON, "$.HorariosByDay.Martes[0].HorarioOut")) AS HoraCierre_Martes,
+JSON_UNQUOTE(JSON_EXTRACT(museo.Informacion_JSON, "$.HorariosByDay.Miércoles[0].HorarioIn")) AS HoraApertura_Miércoles,
+JSON_UNQUOTE(JSON_EXTRACT(museo.Informacion_JSON, "$.HorariosByDay.Miércoles[0].HorarioOut")) AS HoraCierre_Miércoles,
+JSON_UNQUOTE(JSON_EXTRACT(museo.Informacion_JSON, "$.HorariosByDay.Jueves[0].HorarioIn")) AS HoraApertura_Jueves,
+JSON_UNQUOTE(JSON_EXTRACT(museo.Informacion_JSON, "$.HorariosByDay.Jueves[0].HorarioOut")) AS HoraCierre_Jueves,
+JSON_UNQUOTE(JSON_EXTRACT(museo.Informacion_JSON, "$.HorariosByDay.Viernes[0].HorarioIn")) AS HoraApertura_Viernes,
+JSON_UNQUOTE(JSON_EXTRACT(museo.Informacion_JSON, "$.HorariosByDay.Viernes[0].HorarioOut")) AS HoraCierre_Viernes,
+JSON_UNQUOTE(JSON_EXTRACT(museo.Informacion_JSON, "$.HorariosByDay.Sábado[0].HorarioIn")) AS HoraApertura_Sábado,
+JSON_UNQUOTE(JSON_EXTRACT(museo.Informacion_JSON, "$.HorariosByDay.Sábado[0].HorarioOut")) AS HoraCierre_Sábado,
+JSON_UNQUOTE(JSON_EXTRACT(museo.Informacion_JSON, "$.HorariosByDay.Domingo[0].HorarioIn")) AS HoraApertura_Domingo,
+JSON_UNQUOTE(JSON_EXTRACT(museo.Informacion_JSON, "$.HorariosByDay.Domingo[0].HorarioOut")) AS HoraCierre_Domingo
+from plan_museo 
+INNER JOIN museo ON plan_museo.id_Museo = museo.id_Museo 
+INNER JOIN plan_visita ON plan_museo.id_Plan = plan_visita.id_Plan 
+where plan_museo.id_Plan = ? 
+order by Posicion desc`, [idPlan])
 
     console.log(museosDePlan)
 

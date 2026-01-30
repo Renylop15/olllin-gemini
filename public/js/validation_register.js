@@ -3,6 +3,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     form.addEventListener('submit', async function (event) {
         event.preventDefault();
+
         if (validateForm()) {
             try {
                 const nombre = document.getElementById('name').value;
@@ -10,7 +11,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const correo = document.getElementById('email').value;
                 const contrasena = document.getElementById('password').value;
                 const fechaNacimiento = document.getElementById('birthdate').value;
-                console.log(correo)
+
                 const res = await fetch('http://localhost:1234/api/authenticator/registro/usuarioTurista', {
                     method: 'POST',
                     headers: {
@@ -18,39 +19,40 @@ document.addEventListener('DOMContentLoaded', function () {
                     },
                     body: JSON.stringify({
                         Nombre: nombre,
-                        Apellido: apellido, 
+                        Apellido: apellido,
                         Correo: correo,
                         Contrasena: contrasena,
                         Fecha_Nacimiento: fechaNacimiento
                     })
                 });
-                
+
                 const resultado = await res.json();
 
                 if (resultado.redirect) {
                     handleSuccessfulAccountCreation(resultado.redirect);
                 } else {
-                    showAlert(resultado.message, 'error');
+                    showAlert(resultado.message || 'Error al crear la cuenta', 'error');
                 }
             } catch (error) {
-                showAlert(error, 'error');
+                showAlert('Error de conexión con el servidor', 'error');
             }
         }
     });
 
     function validateForm() {
-        // Obtener los valores de los campos
         const name = document.getElementById('name');
         const lastname = document.getElementById('lastname');
         const email = document.getElementById('email');
         const password = document.getElementById('password');
         const passwordRE = document.getElementById('passwordRE');
         const birthdate = document.getElementById('birthdate');
+
         const today = new Date();
         const birthdateValue = new Date(birthdate.value);
         const age = today.getFullYear() - birthdateValue.getFullYear();
 
-        if(name.value.trim() === ''){
+        // Nombre
+        if (name.value.trim() === '') {
             showAlert('El nombre no ha sido llenado', 'error');
             highlightInvalidField(name);
             return false;
@@ -58,7 +60,8 @@ document.addEventListener('DOMContentLoaded', function () {
             removeHighlight(name);
         }
 
-        if(lastname.value.trim() === ''){
+        // Apellido
+        if (lastname.value.trim() === '') {
             showAlert('El apellido no ha sido llenado', 'error');
             highlightInvalidField(lastname);
             return false;
@@ -66,7 +69,8 @@ document.addEventListener('DOMContentLoaded', function () {
             removeHighlight(lastname);
         }
 
-        if(email.value.trim() === ''){
+        // Email
+        if (email.value.trim() === '') {
             showAlert('El correo electrónico no ha sido llenado', 'error');
             highlightInvalidField(email);
             return false;
@@ -74,7 +78,7 @@ document.addEventListener('DOMContentLoaded', function () {
             removeHighlight(email);
         }
 
-        if(!isValidEmail(email.value.trim())){
+        if (!isValidEmail(email.value.trim())) {
             showAlert('Correo electrónico mal formado', 'error');
             highlightInvalidField(email);
             return false;
@@ -82,15 +86,26 @@ document.addEventListener('DOMContentLoaded', function () {
             removeHighlight(email);
         }
 
-        if(password.value === ''){
+        // Contraseña
+        if (password.value === '') {
             showAlert('La contraseña no ha sido llenada', 'error');
+            highlightInvalidField(password);
+            return false;
+        }
+
+        if (!isValidPassword(password.value)) {
+            showAlert(
+                'La contraseña debe tener al menos 8 caracteres, incluir mayúsculas, minúsculas, números y un carácter especial',
+                'error'
+            );
             highlightInvalidField(password);
             return false;
         } else {
             removeHighlight(password);
         }
 
-        if(passwordRE.value === ''){
+        // Confirmar contraseña
+        if (passwordRE.value === '') {
             showAlert('Confirma tu contraseña', 'error');
             highlightInvalidField(passwordRE);
             return false;
@@ -99,12 +114,13 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         if (password.value !== passwordRE.value) {
-            showAlert('Contraseñas no coinciden', 'error');
+            showAlert('Las contraseñas no coinciden', 'error');
             highlightInvalidField(password);
             highlightInvalidField(passwordRE);
             return false;
         }
 
+        // Fecha de nacimiento
         if (birthdate.value.trim() === '') {
             showAlert('La fecha de nacimiento no ha sido llenada', 'error');
             highlightInvalidField(birthdate);
@@ -128,11 +144,27 @@ document.addEventListener('DOMContentLoaded', function () {
         return /\S+@\S+\.\S+/.test(email);
     }
 
+    function isValidPassword(password) {
+        const minLength = 8;
+        const hasUpperCase = /[A-Z]/.test(password);
+        const hasLowerCase = /[a-z]/.test(password);
+        const hasNumber = /\d/.test(password);
+        const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>_\-+=\[\]\\\/]/.test(password);
+
+        return (
+            password.length >= minLength &&
+            hasUpperCase &&
+            hasLowerCase &&
+            hasNumber &&
+            hasSpecialChar
+        );
+    }
+
     function showAlert(message, icon) {
         Swal.fire({
             icon: icon,
             title: icon.charAt(0).toUpperCase() + icon.slice(1),
-            text: message,
+            text: message
         });
     }
 
@@ -141,14 +173,14 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function removeHighlight(field) {
-        field.style.borderColor = ''; // Reset to default
+        field.style.borderColor = '';
     }
 
     function handleSuccessfulAccountCreation(redirectUrl) {
         Swal.fire({
             icon: 'success',
-            title: 'Felicidades, cuenta creada!',
-            text: 'Se ha enviado un correo de verificación a tu dirección de email. Por favor, revisa tu bandeja de entrada.',
+            title: '¡Felicidades, cuenta creada!',
+            text: 'Se ha enviado un correo de verificación a tu dirección de email. Por favor, revisa tu bandeja de entrada.'
         }).then((result) => {
             if (result.isConfirmed) {
                 window.location.href = redirectUrl;
@@ -156,3 +188,4 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 });
+

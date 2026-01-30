@@ -273,6 +273,100 @@ main{
   overflow-x: overlay;
 }
 
+.viewMoreCard {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.45);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+}
+
+
+.vm-card {
+    background: #cfd8d9;
+    width: 90%;
+    max-width: 700px;
+    max-height: 85vh;
+    border-radius: 18px;
+    padding: 24px 28px;
+    box-shadow: 0 20px 40px rgba(0,0,0,.25);
+    display: flex;
+    flex-direction: column;
+    animation: fadeUp .25s ease;
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.vm-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.vm-header img {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+}
+.vm-header h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #243435;
+}
+
+#vm-cerrar {
+    background: none;
+    border: none;
+    font-size: 1.3rem;
+    cursor: pointer;
+}
+
+.vm-body {
+    overflow-y: auto;
+    padding-right: 6px;
+}
+
+.vm-body section {
+    margin-bottom: 22px;
+}
+
+.vm-body h3 {
+    font-size: 1.05rem;
+    margin-bottom: 8px;
+    color: #1f2f30;
+    border-bottom: 1px solid rgba(0,0,0,.15);
+    padding-bottom: 4px;
+}
+
+.vm-body p {
+    margin: 4px 0;
+    font-size: .92rem;
+    line-height: 1.35;
+    color: #2b3b3c;
+}
+
+.vm-body p b {
+    color: #1a2a2b;
+}
+
+
+.hidden {
+    display: none;
+}
+
+
 #filterOptions::-webkit-scrollbar {
   width: 10px;
 }

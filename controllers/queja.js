@@ -3,18 +3,17 @@ export class QuejaController {
     this.quejaModel = Modelos.QuejaModel
   }
 
-  obtenerQuejas = async (req, res) => {
-    const quejas = await this.quejaModel.obtenerQuejas(req.body.idTurista)
+  obtenerMuseosConSinQuejas = async (req, res) => {
+    const quejas = await this.quejaModel.obtenerMuseosConSinQuejas(req.body.id_Museo)
     res.json(quejas)
   }
 
-  obtenerQuejaPorId = async (req, res) => {
-    const { id_Turista, id_Queja } = req.body
-    const queja = await this.quejaModel.obtenerQuejaPorId({ entrada: { id_Turista, id_Queja } })
+  obtenerNumQuejasPorMuseo = async (req, res) => {
+    const numqueja = await this.quejaModel.obtenerNumQuejasPorMuseo(req.body.id_Museo)
 
-    if (queja) return res.json(queja)
+    if (numqueja) return res.json(numqueja)
 
-    res.status(404).json({ message: 'Queja no encontrada' })
+    res.status(404).json({ message: 'No hay quejas para este museo' })
   }
 
   crearQueja = async (req, res) => {

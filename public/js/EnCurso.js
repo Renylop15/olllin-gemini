@@ -8,34 +8,6 @@ let mapa;
 let directionsService
 let directionsRenderer
 
-  // Crear una solicitud de geocodificación
-/*async function initMap() {
-    try {
-        const userLocation = await getUserLocation();
-
-        const customStyles = [
-            {
-                featureType: "poi",
-                elementType: "labels",
-                stylers: [{ visibility: "off" }]
-            }
-        ];
-
-        mapa = new google.maps.Map(document.getElementById("map"), {
-            center: userLocation,
-            zoom: 12,
-            styles: customStyles,
-            mapTypeControl: false,
-            streetViewControl: false, 
-            fullscreenControl: false,
-            zoomControl: true 
-        });
-
-        directionsRenderer.setMap(mapa);
-    } catch (error) {
-        console.error('Error al inicializar el mapa:', error);
-    }
-}*/
 async function initMap() {
         const userLocation = await getUserLocation();
     const { Map } = await google.maps.importLibrary("maps");
@@ -142,11 +114,82 @@ miDato = miDato ? miDato.split('=')[1] : null;
 
 console.log(miDato);
 
-function sePuedeLlegar(minutosEstimados, horaCierre) {
-  const ahora = new Date();
+function normalizarHora(value) {
+  if (value === null || value === undefined) return null;
 
+  // Convertir a string
+  value = String(value).trim();
+
+  // Casos inválidos
+  if (!value || value.toLowerCase() === 'null') return null;
+
+  // Caso: "9", "10", "5"
+  if (/^\d{1,2}$/.test(value)) {
+    const h = value.padStart(2, '0');
+    return `${h}:00`;
+  }
+
+  // Caso: "9:5", "9:05"
+  if (/^\d{1,2}:\d{1,2}$/.test(value)) {
+    let [h, m] = value.split(':');
+    h = h.padStart(2, '0');
+    m = m.padStart(2, '0');
+    return `${h}:${m}`;
+  }
+
+  // Caso válido: "09:00", "10:30"
+  if (/^\d{2}:\d{2}$/.test(value)) {
+    return value;
+  }
+
+  return null;
+}
+
+function obtenerHorarioDelDia(lugar, fechaBase = new Date()) {
+
+  const dias = [
+    'Domingo',
+    'Lunes',
+    'Martes',
+    'Miércoles',
+    'Jueves',
+    'Viernes',
+    'Sábado'
+  ];
+
+  const diaNombre = dias[fechaBase.getDay()];
+
+  const aperturaRaw = lugar[`HoraApertura_${diaNombre}`];
+  const cierreRaw   = lugar[`HoraCierre_${diaNombre}`];
+
+  return {
+    dia: diaNombre,
+    apertura: normalizarHora(aperturaRaw),
+    cierre: normalizarHora(cierreRaw)
+  };
+}
+
+
+function sePuedeLlegar(minutosEstimados, horaApertura, horaCierre) {
+  const ahora = new Date();
+  console.log("Hora actual:", ahora.toTimeString().split(' ')[0]);
+  console.log("Hora apertura:", horaApertura);
+    console.log("Hora cierre:", horaCierre);
+  // Validaciones básicas
+  if (!horaApertura || !horaCierre) {
+    return {
+      puedeLlegar: false,
+      suficienteTiempo: false,
+      estado: 'SIN_HORARIO',
+      mensaje: '⚠️ El museo no tiene horario disponible para este día.'
+    };
+  }
   // Calcular la hora estimada de llegada
   const llegadaEstimada = new Date(ahora.getTime() + minutosEstimados * 60000);
+
+  const [hA, mA] = horaApertura.split(':').map(Number);
+  const apertura = new Date();
+  apertura.setHours(hA, mA, 0, 0);
 
   // Crear objeto Date para la hora de cierre (hoy mismo)
   const [horasCierre, minutosCierre] = horaCierre.split(':').map(Number);
@@ -154,10 +197,34 @@ function sePuedeLlegar(minutosEstimados, horaCierre) {
   cierre.setHours(horasCierre, minutosCierre, 0, 0);
 
   // Comparar llegada vs cierre
-  if (llegadaEstimada > cierre) {
+  if (llegadaEstimada >= cierre) {
     return {
       puedeLlegar: false,
+      suficienteTiempo: false,
+      estado: 'NO_LLEGA',
       mensaje: '❌ No se puede llegar antes del cierre del museo.'
+    };
+  }
+
+  // ⏳ Llegas antes de que abra
+  if (llegadaEstimada < apertura) {
+    const tiempoEsperaMin = (apertura - llegadaEstimada) / 60000;
+    const tiempoDisponibleMin = (cierre - apertura) / 60000;
+
+    if (tiempoDisponibleMin < 60) {
+      return {
+        puedeLlegar: true,
+        suficienteTiempo: false,
+        estado: 'ESPERA_SIN_TIEMPO',
+        mensaje: `⏳ Llegarás antes de que abra el museo y, aunque esperes ${Math.floor(tiempoEsperaMin)} minutos, no habrá al menos 1 hora disponible para la visita.`
+      };
+    }
+
+    return {
+      puedeLlegar: true,
+      suficienteTiempo: true,
+      estado: 'ESPERA',
+      mensaje: `⏳ Llegarás antes de que abra el museo. Deberás esperar ${Math.floor(tiempoEsperaMin)} minutos para iniciar tu visita.`
     };
   }
 
@@ -168,6 +235,7 @@ function sePuedeLlegar(minutosEstimados, horaCierre) {
     return {
       puedeLlegar: true,
       suficienteTiempo: false,
+      estado: 'POCO_TIEMPO',
       mensaje: `⚠️ Se puede llegar antes del cierre, pero solo quedarían ${Math.floor(tiempoDisponibleMin)} minutos para recorrer el museo.`
     };
   }
@@ -175,6 +243,7 @@ function sePuedeLlegar(minutosEstimados, horaCierre) {
   return {
     puedeLlegar: true,
     suficienteTiempo: true,
+    estado: 'OK',
     mensaje: '✅ Se puede llegar a tiempo y hay al menos 1 hora disponible para la visita.'
   };
 }
@@ -198,10 +267,10 @@ const MostrarValores = async () => {
                 title: 'Itinerario Vacío',
                 text: '¡Hora de planificar tu próxima aventura!',
                 showCancelButton: false,
-                confirmButtonText: 'Ir a agregar lugares',
+                confirmButtonText: 'Ir a agregar museos',
             }).then((result) => {
                 if (result.isConfirmed) {
-                    window.location.href = '/';
+                    window.location.href = '/Museums';
                 }
             });
             return; 
@@ -215,7 +284,7 @@ const MostrarValores = async () => {
         
  
         if (lugarInicial && lugarInicial['Estado Museo']==='S') {
-
+            console.log("Primer lugar no visitado");
             document.getElementById('nombreAventura').textContent = lugarInicial.Plan;           
 
             const placeId = lugarInicial['ID MUSEO'];
@@ -245,6 +314,7 @@ const MostrarValores = async () => {
             const travelMode = lugarInicial['Metodo de transporte'];
             if(i==0)
             {
+                console.log("Es el primer lugar");
                 const NombreLugarOrigen = document.getElementById('nombreLugarOrigen');
                 NombreLugarOrigen.textContent = "Tu Ubicacion"
                 const coordenadasActualesOrigen = await getUserLocation();
@@ -254,7 +324,29 @@ const MostrarValores = async () => {
                 const minutosEstimados = parseDurationToMinutes(duration);
                 console.log(minutosEstimados)
                     // Evaluar si se puede llegar
-                    const { puedeLlegar, suficienteTiempo, mensaje } = sePuedeLlegar(minutosEstimados, "13:45");
+                      const DAYS_MAP = {
+                        0: 'Domingo',
+                        1: 'Lunes',
+                        2: 'Martes',
+                        3: 'Miercoles',
+                        4: 'Jueves',
+                        5: 'Viernes',
+                        6: 'Sabado'
+                    };
+                    const fechaPlan = new Date();
+                    const today = DAYS_MAP[fechaPlan.getDay()];
+                    const currentMinutes = fechaPlan.getHours() * 60 + fechaPlan.getMinutes();
+                    console.log("lugarIniciaral: ", lugarInicial);
+                    const { dia, apertura, cierre } = obtenerHorarioDelDia(lugarInicial, fechaPlan);
+                    console.log(`Hoy es ${fechaPlan}. El museo abre a las ${apertura} y cierra a las ${cierre}.`);
+                    const { puedeLlegar, suficienteTiempo, mensaje } = sePuedeLlegar(minutosEstimados, apertura, cierre);
+                    console.table({
+  Museo: lugarInfo.name,
+  Dia: dia,
+  Apertura: apertura,
+  Cierre: cierre,
+  MinutosViaje: minutosEstimados
+});
 
                     // Mostrar alerta si no cabe o si cabe pero poco tiempo
                     if (!puedeLlegar || !suficienteTiempo) {
@@ -278,7 +370,9 @@ const MostrarValores = async () => {
                     }
                 
             }
+            
             else{
+                console.log("Lugar numero: ", i);
                 const lugarAnterior = lugaresItinerario.find(lugar => lugar['Posición en itinerario'] === i-1);
                 const placeIdA = lugarAnterior['ID MUSEO'];
                 const lugarInfoA = await getInfo(placeIdA);
@@ -289,6 +383,7 @@ const MostrarValores = async () => {
                 console.log(lugarInfoA.name, lugarInfo.name);
                 if(lugarAnterior['Estado Museo'] === 'O')
                 {
+                    console.log("lugar anterior omitido, lugar i: ", i);
                     console.log("Anterior omitido")
                     nombreLugarElementA.textContent= "Tu ubicación";
                     const coordenadasActualesO = await getUserLocation();
@@ -296,8 +391,30 @@ const MostrarValores = async () => {
                     document.getElementById("length").textContent = duration;
                     rutaIti(directionsService, directionsRenderer, coordenadasActualesO, mapa, travelMode);
                     const minutosEstimados = parseDurationToMinutes(duration);
+                    const DAYS_MAP = {
+                        0: 'Domingo',
+                        1: 'Lunes',
+                        2: 'Martes',
+                        3: 'Miercoles',
+                        4: 'Jueves',
+                        5: 'Viernes',
+                        6: 'Sabado'
+                    };
                         // Evaluar si se puede llegar
-                        const { puedeLlegar, suficienteTiempo, mensaje } = sePuedeLlegar(minutosEstimados, "16:30");
+                        const fechaPlan = new Date();
+                    const today = DAYS_MAP[fechaPlan.getDay()];
+                    const currentMinutes = fechaPlan.getHours() * 60 + fechaPlan.getMinutes();
+                    console.log("lugarIniciaral: ", lugarInicial);
+                    const { dia, apertura, cierre } = obtenerHorarioDelDia(lugarInicial, fechaPlan);
+                    console.log(`Hoy es ${fechaPlan}. El museo abre a las ${apertura} y cierra a las ${cierre}.`);
+                    const { puedeLlegar, suficienteTiempo, mensaje } = sePuedeLlegar(minutosEstimados, apertura, cierre);
+                    console.table({
+  Museo: lugarInfo.name,
+  Dia: dia,
+  Apertura: apertura,
+  Cierre: cierre,
+  MinutosViaje: minutosEstimados
+});
 
                         // Mostrar alerta si no cabe o si cabe pero poco tiempo
                         if (!puedeLlegar || !suficienteTiempo) {
@@ -322,6 +439,7 @@ const MostrarValores = async () => {
                     
                 }
                 else{
+                    console.log("lugar anterior visitado, lugar i: ", i);
                     console.log("Anterior no omitido")
                     nombreLugarElementA.textContent=lugarInfoA.name;
                     const coordenadasActuales = {
@@ -333,8 +451,31 @@ const MostrarValores = async () => {
                         rutaIti(directionsService, directionsRenderer, coordenadasActuales, mapa, travelMode);
                         const minutosEstimados = parseDurationToMinutes(duration);
                         console.log(minutosEstimados)
+                        const DAYS_MAP = {
+                        0: 'Domingo',
+                        1: 'Lunes',
+                        2: 'Martes',
+                        3: 'Miercoles',
+                        4: 'Jueves',
+                        5: 'Viernes',
+                        6: 'Sabado'
+                    };
                             // Evaluar si se puede llegar
-                            const { puedeLlegar, suficienteTiempo, mensaje } = sePuedeLlegar(minutosEstimados, "14:10");
+                            const fechaPlan = new Date();
+                    const today = DAYS_MAP[fechaPlan.getDay()];
+                    const currentMinutes = fechaPlan.getHours() * 60 + fechaPlan.getMinutes();
+                    console.log("lugarIniciaral: ", lugarInicial);
+                    const { dia, apertura, cierre } = obtenerHorarioDelDia(lugarInicial, fechaPlan);
+                    console.log(`Hoy es ${fechaPlan}. El museo abre a las ${apertura} y cierra a las ${cierre}.`);
+                    const { puedeLlegar, suficienteTiempo, mensaje } = sePuedeLlegar(minutosEstimados, apertura, cierre);
+                    console.table({
+  Museo: lugarInfo.name,
+  Dia: dia,
+  Apertura: apertura,
+  Cierre: cierre,
+  MinutosViaje: minutosEstimados
+});
+                            
 
                             // Mostrar alerta si no cabe o si cabe pero poco tiempo
                             if (!puedeLlegar || !suficienteTiempo) {
@@ -408,6 +549,7 @@ async function ShowDone(nombreLugar, IdLugarItinerario, nombreLugarSig, lugares)
     }, { once: true });
 
 Llegar.addEventListener('click',function onLlegar(){
+    console.log("lugares", lugares);
     if(nombreLugar && nombreLugarSig){
     Swal.fire({
     title: `¿Haz llegado a ${nombreLugar} ?`,
@@ -417,7 +559,8 @@ Llegar.addEventListener('click',function onLlegar(){
     confirmButtonColor: "#65B2C6",
     cancelButtonColor: "#D63D6C",
     confirmButtonText: "LLegar",
-    cancelButtonText: "Omitir"
+    cancelButtonText: "Omitir",
+    denyButtonText: "Reportar un problema"
 }).then(async(result) => {
     if (result.isConfirmed) {
         console.time('visit-museum');
@@ -426,7 +569,37 @@ Llegar.addEventListener('click',function onLlegar(){
         console.log(LugarModifiedV);
         resolve();
     }
-    else{
+    else if(result.isDenied){
+        Swal.fire({
+            title: '¿Qué anomalía encontraste?',
+            input: 'select',
+            inputOptions: {
+                HORARIO_CERRADO_INESPERADO: 'Cerrado cuando debía estar abierto',
+                HORARIO_APERTURA_TARDE: 'Abrió más tarde de lo indicado',
+                HORARIO_CIERRE_ANTICIPADO: 'Cerró antes de lo indicado',
+                SIN_BOLETOS: 'No había boletos disponibles',
+                AFORO_LLENO: 'Aforo lleno',
+                EVENTO_ESPECIAL: 'Evento especial / acceso restringido',
+                INFORMACION_DESACTUALIZADA: 'Información incorrecta'
+            },
+                inputPlaceholder: 'Selecciona una opción',
+                showCancelButton: true,
+                confirmButtonText: 'Reportar',
+                confirmButtonColor: "#65B2C6",
+                cancelButtonColor: "#D63D6C"
+            }).then(async (result) => {
+                if (result.isConfirmed) {
+                    await registrarQueja(IdLugarItinerario, result.value);
+
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Anomalía registrada',
+                        text: 'Gracias por ayudar a mejorar la experiencia'
+                    });
+                }
+            });
+        }
+    else {
         Swal.fire({
             icon: "info",
             title: `¿Deseas omitir ${nombreLugar} de tu aventura?`, 

@@ -5,185 +5,259 @@ import re
 import json
 import pymysql
 import time
+import random
 
-# Configuración de Google Maps API
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
+# ==============================
+# HEADERS (ANTI BLOQUEO)
+# ==============================
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/120.0.0.0 Safari/537.36"
+    ),
+    "Accept-Language": "es-MX,es;q=0.9,en;q=0.8"
+}
+
+# ==============================
+# SESSION CON RETRY
+# ==============================
+session = requests.Session()
+session.headers.update(HEADERS)
+
+retries = Retry(
+    total=5,
+    backoff_factor=1.5,
+    status_forcelist=[429, 500, 502, 503, 504],
+    allowed_methods=["GET"]
+)
+
+adapter = HTTPAdapter(max_retries=retries)
+session.mount("http://", adapter)
+session.mount("https://", adapter)
+
+# ==============================
+# GOOGLE MAPS
+# ==============================
 gmaps_api_key = 'AIzaSyD-5ZhGtoDmE5jqo4AgQMwuRlUUKReCwBM'
+PLACE_ID_CACHE = {}
 
-def get_place_id(place_name, api_key=gmaps_api_key):
-    url = 'https://maps.googleapis.com/maps/api/place/findplacefromtext/json'
-    params = {
-        'input': f"{place_name}, Ciudad de México, México",
-        'inputtype': 'textquery',
-        'fields': 'place_id',
-        'key': api_key
-    }
+def get_place_id(place_name):
+    if place_name in PLACE_ID_CACHE:
+        return PLACE_ID_CACHE[place_name]
+
     try:
-        resp = requests.get(url, params=params, timeout=10)
-        resp.raise_for_status()
+        resp = session.get(
+            'https://maps.googleapis.com/maps/api/place/findplacefromtext/json',
+            params={
+                'input': f"{place_name}, Ciudad de México, México",
+                'inputtype': 'textquery',
+                'fields': 'place_id',
+                'key': gmaps_api_key
+            },
+            timeout=10
+        )
         data = resp.json()
-        candidates = data.get('candidates', [])
-        return candidates[0]['place_id'] if candidates else None
-    except requests.exceptions.RequestException as e:
-        print(f"[ERROR] Falló consulta a Google Maps para '{place_name}': {e}")
+        pid = data.get('candidates', [{}])[0].get('place_id')
+        PLACE_ID_CACHE[place_name] = pid
+        time.sleep(random.uniform(1.2, 2.5))
+        return pid
+    except Exception:
+        print(f"[WARN] Google Maps falló: {place_name}")
         return None
 
-# Conexión a la base de datos MySQL
+# ==============================
+# BASE DE DATOS
+# ==============================
 conn = pymysql.connect(
-    host='localhost', user='root', password='',
-    database='ollin2', charset='utf8mb4', cursorclass=pymysql.cursors.DictCursor
+    host='localhost',
+    user='root',
+    password='',
+    database='ollin',
+    charset='utf8mb4',
+    cursorclass=pymysql.cursors.DictCursor
 )
 cursor = conn.cursor()
 
-# Crear tabla si no existe
-table_sql = '''
-CREATE TABLE IF NOT EXISTS Museos (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    id_Museo VARCHAR(100) NULL,
-    Nombre_Museo VARCHAR(255) NOT NULL UNIQUE,
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS museo (
+    id_Museo VARCHAR(100),
+    Nombre VARCHAR(255) UNIQUE,
     Informacion_JSON JSON
 ) CHARACTER SET utf8mb4;
-'''
-cursor.execute(table_sql)
+""")
 
-# Configuración de scraping
+# ==============================
+# CONFIGURACIÓN SCRAPING
+# ==============================
 base_url = 'https://sic.cultura.gob.mx'
-base_folder = 'museos'
-os.makedirs(base_folder, exist_ok=True)
 
-# Patrones para horarios y costos
-DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo',
-        'Fines de semana', 'Sábados', 'Domingos', 'abierto']
-COST_LABELS = ['Abierto al público', 'Entrada general', 'Entrada libre', 'Entrada gratuita',
-               'acceso es gratuito', 'entrada es gratuita', 'gratuita', 'libre']
+DAYS_ORDER = [
+    'Lunes', 'Martes', 'Miércoles',
+    'Jueves', 'Viernes', 'Sábado', 'Domingo'
+]
+
+COST_LABELS = [
+    'Entrada general', 'Entrada libre',
+    'Entrada gratuita', 'gratuita', 'libre', 'Admisión general'
+]
 
 schedule_pattern = re.compile(
-    r"\b(?:" + "|".join(DAYS) + r").*?\d{1,2}(?::\d{2})?\s*(?:a|A)\s*\d{1,2}(?::\d{2})?\s*(?:h|hrs?)\b",
+    r'(Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo).*?\d{1,2}(:\d{2})?\s*(a|-)\s*\d{1,2}(:\d{2})?',
     re.IGNORECASE
 )
+
 time_range_pattern = re.compile(
-    r"\d{1,2}(?::\d{2})?\s*(?:a|A)\s*\d{1,2}(?::\d{2})?", re.IGNORECASE
+    r'(\d{1,2}(?::\d{2})?)\s*(?:a|-)\s*(\d{1,2}(?::\d{2})?)',
+    re.IGNORECASE
 )
 
-# Paso 1: Lista de municipios
-main_url = f'{base_url}/lista.php?table=museo&estado_id=9'
-try:
-    resp = requests.get(main_url, timeout=10)
-    time.sleep(0.5)
-    soup = BeautifulSoup(resp.text, 'html.parser')
-except requests.exceptions.RequestException as e:
-    print(f"[ERROR] No se pudo acceder a la lista principal: {e}")
-    cursor.close()
-    conn.close()
-    exit()
 
+# ==============================
+# FUNCIÓN RANGO DE DÍAS
+# ==============================
+def expand_day_range(text):
+    time_match = time_range_pattern.search(text)
+    if not time_match:
+        return [], None
+
+    horario_in = time_match.group(1)
+    horario_out = time_match.group(2)
+
+    horario_obj = {
+        "HorarioIn": horario_in,
+        "HorarioOut": horario_out
+    }
+
+    range_match = re.search(
+        r'(Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo)\s*a\s*'
+        r'(Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo)',
+        text,
+        re.IGNORECASE
+    )
+
+    if range_match:
+        start, end = map(str.capitalize, range_match.groups())
+        i1 = DAYS_ORDER.index(start)
+        i2 = DAYS_ORDER.index(end)
+        return DAYS_ORDER[i1:i2 + 1], horario_obj
+
+    for day in DAYS_ORDER:
+        if day.lower() in text.lower():
+            return [day], horario_obj
+
+    return [], None
+
+# ==============================
+# LISTA PRINCIPAL
+# ==============================
+main_url = f'{base_url}/lista.php?table=museo&estado_id=9'
+resp = session.get(main_url, timeout=15)
+time.sleep(random.uniform(2, 4))
+soup = BeautifulSoup(resp.text, 'html.parser')
 municipios = soup.find_all('div', class_='resultado')
 
+# ==============================
+# ITERACIÓN
+# ==============================
 for elem in municipios:
-    link = elem.find('div', class_='texto').find('a') if elem.find('div', class_='texto') else None
+    link = elem.find('a')
     if not link:
         continue
+
     municipio = link.text.strip()
-    folder = os.path.join(base_folder, re.sub(r'[\\/:*?"<>|]', '_', municipio))
-    os.makedirs(folder, exist_ok=True)
+    print(f"\n📍 Municipio: {municipio}")
 
-    mun_url = f"{base_url}/{link['href']}"
-    try:
-        mun_resp = requests.get(mun_url, timeout=10)
-        time.sleep(0.5)
-        msoup = BeautifulSoup(mun_resp.text, 'html.parser')
-    except requests.exceptions.RequestException as e:
-        print(f"[ERROR] No se pudo acceder al municipio '{municipio}': {e}")
-        continue
-
+    mun_resp = session.get(base_url + '/' + link['href'], timeout=15)
+    time.sleep(random.uniform(2, 4))
+    msoup = BeautifulSoup(mun_resp.text, 'html.parser')
     museos = msoup.select('div.contlist div.textolist')
+
     for m in museos:
-        tag = m.find('span', class_='nombrelist')
-        if not tag:
-            continue
-        nombre_text = tag.text.strip()
-
-        # Revisar si ya existe en la base
-        cursor.execute("SELECT 1 FROM Museos WHERE Nombre_Museo = %s", (nombre_text,))
-        if cursor.fetchone():
-            print(f"Omitido (ya existe): {nombre_text}")
-            continue
-
-        ficha_url = base_url + tag.find('a')['href']
         try:
-            ficha_resp = requests.get(ficha_url, timeout=10)
-            time.sleep(0.5)
-            ficha_resp.raise_for_status()
-            ficha_soup = BeautifulSoup(ficha_resp.text, 'html.parser')
-        except requests.exceptions.RequestException as e:
-            print(f"[ERROR] No se pudo acceder a la ficha de '{nombre_text}': {e}")
-            continue
+            tag = m.find('span', class_='nombrelist')
+            if not tag:
+                continue
 
-        # Extracción de información
-        horarios = []
-        for p in ficha_soup.find_all('p'):
-            html = re.sub(r'<br\s*/?>', '.', str(p))
-            text = BeautifulSoup(html, 'html.parser').get_text(separator=' ', strip=True)
-            for part in [pt.strip() for pt in text.split('.') if pt.strip()]:
-                if (schedule_pattern.search(part) or time_range_pattern.search(part)) and any(day.lower() in part.lower() for day in DAYS):
-                    horarios.append(part.rstrip('.').strip())
-        horarios_by_day = {day: [] for day in DAYS}
-        horarios_otros = []
-        for seg in horarios:
-            placed = False
-            for day in DAYS:
-                if seg.lower().startswith(day.lower()):
-                    horarios_by_day[day].append(seg)
-                    placed = True
-                    break
-            if not placed:
-                horarios_otros.append(seg)
+            nombre = tag.text.strip()
 
-        precios_by_label = {lbl: [] for lbl in COST_LABELS}
-        precios_otros = []
-        for p in ficha_soup.find_all('p'):
-            html = re.sub(r'<br\s*/?>', '\n', str(p))
-            text = BeautifulSoup(html, 'html.parser').get_text(separator='\n', strip=True)
-            for line in [ln.strip().rstrip('.') for ln in text.split('\n') if ln.strip()]:
-                if schedule_pattern.search(line) or time_range_pattern.search(line):
-                    continue
-                matched = False
-                for lbl in COST_LABELS:
-                    if lbl.lower() in line.lower():
-                        precios_by_label[lbl].extend([m.strip() for m in line.split(',') if m.strip()])
-                        matched = True
-                        break
-                if not matched and re.search(r'\$\s?\d+', line):
-                    precios_otros.append(line)
+            cursor.execute("SELECT 1 FROM museo WHERE Nombre=%s", (nombre,))
+            if cursor.fetchone():
+                print(f"⏭ Omitido: {nombre}")
+                continue
 
-        secciones = {}
-        for sec in ficha_soup.find_all('div', class_='subtemas'):
-            titulo = sec.find('span', class_='subtemas_titulo')
-            cuerpo = sec.find('div', class_='item_ficha')
-            if titulo and cuerpo:
-                secciones[titulo.get_text(strip=True)] = cuerpo.get_text(separator='\n', strip=True)
+            ficha_url = base_url + tag.find('a')['href']
+            ficha_resp = session.get(ficha_url, timeout=15)
+            time.sleep(random.uniform(2, 4))
+            ficha = BeautifulSoup(ficha_resp.text, 'html.parser')
 
-        info_obj = {
-            'Municipio': municipio,
-            'URL': ficha_url,
-            'HorariosByDay': horarios_by_day,
-            'HorariosOtros': horarios_otros,
-            'CostosByLabel': precios_by_label,
-            'CostosOtros': precios_otros,
-            'Secciones': secciones
-        }
-        pid = get_place_id(nombre_text)
-        time.sleep(0.5)
-        info_json = json.dumps(info_obj, ensure_ascii=False)
+            horarios_by_day = {d: [] for d in DAYS_ORDER}
+            horarios_otros = []
 
-        insert_sql = "INSERT INTO Museos (id_Museo, Nombre_Museo, Informacion_JSON) VALUES (%s, %s, %s)"
-        try:
-            cursor.execute(insert_sql, (pid, nombre_text, info_json))
+            for p in ficha.find_all('p'):
+                text = BeautifulSoup(
+                    re.sub(r'<br\s*/?>', '.', str(p)),
+                    'html.parser'
+                ).get_text()
+
+                for seg in [s.strip() for s in text.split('.') if s.strip()]:
+                    if schedule_pattern.search(seg):
+                        days, horario = expand_day_range(seg)
+                        if days:
+                            for d in days:
+                                horarios_by_day[d].append(horario)
+                        else:
+                            horarios_otros.append(seg)
+
+            precios_by_label = {lbl: [] for lbl in COST_LABELS}
+            precios_otros = []
+
+            for p in ficha.find_all('p'):
+                text = p.get_text(separator='\n')
+                for line in text.split('\n'):
+                    if schedule_pattern.search(line):
+                        continue
+                    for lbl in COST_LABELS:
+                        if lbl.lower() in line.lower():
+                            precios_by_label[lbl].append(line.strip())
+                            break
+
+            secciones = {}
+            for sec in ficha.find_all('div', class_='subtemas'):
+                t = sec.find('span', class_='subtemas_titulo')
+                c = sec.find('div', class_='item_ficha')
+                if t and c:
+                    secciones[t.text.strip()] = c.text.strip()
+
+            info = {
+                'Municipio': municipio,
+                'URL': ficha_url,
+                'HorariosByDay': horarios_by_day,
+                'HorariosOtros': horarios_otros,
+                'CostosByLabel': precios_by_label,
+                'CostosOtros': precios_otros,
+                'Secciones': secciones
+            }
+
+            pid = get_place_id(nombre)
+
+            cursor.execute(
+                "INSERT INTO museo (id_Museo, Nombre, Informacion_JSON) VALUES (%s,%s,%s)",
+                (pid, nombre, json.dumps(info, ensure_ascii=False))
+            )
             conn.commit()
-            print(f"Guardado: {nombre_text} (Place ID: {pid})")
-        except Exception as db_err:
-            print(f"[ERROR] No se pudo guardar '{nombre_text}' en la base de datos: {db_err}")
-            conn.rollback()
 
-# Cerrar conexión
+            print(f"✔ Guardado: {nombre}")
+
+        except Exception as e:
+            print(f"[ERROR] Museo fallido: {e}")
+            continue
+
+# ==============================
+# CIERRE
+# ==============================
 cursor.close()
 conn.close()

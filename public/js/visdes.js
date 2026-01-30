@@ -80,7 +80,7 @@ async function getInfo(placeId) {
     // Check and round rating
     const rating = typeof placeInfo.rating === 'number' ? Math.round(placeInfo.rating * 2) / 2 : 0;
     const starsHtml = generateStars(rating);
-
+    
     // Generar el HTML para los detalles del horario de manera dinámica.
     let horariosDetallesHtml = placeInfo.opening_hours ? placeInfo.opening_hours.map((dayHours, index) => {
       // Asume que dayHours sigue el formato "Día de la semana: Horario", p.ej. "Lunes: 9:00 AM - 5:00 PM"
@@ -100,58 +100,41 @@ async function getInfo(placeId) {
   `;
   
     // HTML generation adjusted to your div structure
-    const card = `
-    <div class="visit-card">
-    <div class="body-details">
-    <div class="img-referente" id="img-referente" style="align-items: center;">
-    <img src="${placeInfo.photoUrls ? placeInfo.photoUrls[0] : 'assets/icons/Lugarejemplo.PNG'}" 
-     width="64px" 
-     height="64px"
-     style="margin: 0px 4px; 
-            border-radius: 10px;
-            border: 1px solid #ccc"
-    > 
-            <div class="place-info">
-            <div class="info-add">
-                <img src="assets/icons/promocionNegroIcon.png" width="15px" height="15px" style="margin:0px 4px;">
-                <div class="info-name" id="info-name" data-placeid="${placeInfo.placeID}">${placeInfo.name || 'Nombre no especificado'}</div>
+const card = `
+	<div class="visit-card">
+    	<div class="card-left">
+	        <img src="${placeInfo.photoUrls ? placeInfo.photoUrls[0] : 'assets/icons/Lugarejemplo.PNG'}" alt="Museo"/> 
+		</div>
+        <div class="card-info-grid">
+    		<div class="title-rating">
+	            <span class="info-name" id="info-name" data-placeid="${placeInfo.placeID}">
+		    		${placeInfo.name || 'Nombre no especificado'}
+			    </span>
+            	<div class="rating">
+            		<div class="stars" id="stars">
+            				${starsHtml}
+            		</div>
+                	<span class="score" id="score">
+					    ${rating}/5
+				    </span>
+            	</div>
             </div>
+
+
+            <div class="address">
+            	<img src="assets/icons/ubicacionIcon.png" width="15px" height="15px" style="margin:0px 4px;">
+			    ${placeInfo.address}
+            </div>
+            <div class="schedule">
+            	<img src="assets/icons/reloj2.png" width="15px" height="15px" style="margin:0px 4px;">
+            	<strong>Horarios:</strong>${horarioHtml}
+        	</div>
+        	<div class="card-actions">
+                <img src="assets/icons/checkedRosa.png" id="tuBotonEliminar">
+            	<img src="assets/icons/origenIcon.png" id= "agreIti">
+          	</div>
         </div>
-        </div>
-            <div class="details-score">
-                <div id="stars-container">
-                    ${starsHtml}
-                </div>
-                <div class="score-number" id="score-number">${rating}/5</div>
-            </div>
-            <div class="details-domicilio">
-                <img src="assets/icons/ubicacionIcon.png" width="15px" height="15px" style="margin:0px 4px;">
-                <div class="domicilio-text" id="details-domicilio">${placeInfo.address}</div>
-            </div>
-            <div class="details-horario">
-                <img src="assets/icons/reloj2.png" width="15px" height="15px" style="margin:0px 4px;">
-                ${horarioHtml}
-            </div>
-            <div class="details-phone">
-                <img src="assets/icons/telefonoIcon.png" width="15px" height="15px" style="margin:0px 4px;">
-                <div class="phone-text" id="phone-text">${placeInfo.phone || 'No posee'}</div>
-            </div>
-            <div class="details-site">
-                <img src="assets/icons/sitioIcono.png" width="15px" height="15px" style="margin:0px 4px;">
-                <div class="site-text" id="site-text">${placeInfo.website || 'Sin sitio web'}</div>
-            </div>
-        </div>
-        <div class="body-button-right"  style="margin-left: 15px;">
-          <div class="ckeck-icon" style="align-items: flex;">
-            <img src="assets/icons/origenIcon.png" id= "agreIti" width="40px" height="40px" style="margin:0px 4px;">
-          </div>
-        </div>
-        <div class="body-button-right" style="margin-left: 15px;">
-            <div class="favorite-icon" style="align-items: center;">
-                <img src="assets/icons/eliminarIcon.png" id="tuBotonEliminar" width="35px" height="35px" style="margin:0px 4px;">
-            </div>
-        </div>
-    </div>
+	</div>
     `;
 
     return card;
@@ -212,7 +195,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (event.target.id === 'tuBotonEliminar') {
           const idTurista = document.getElementById("nombreUsuario").getAttribute('data-id-turista');
           const idLugar = event.target.closest('.visit-card').querySelector('.info-name').getAttribute('data-placeid');
-
+            console.log("Eliminar lugar visitado:", idLugar, "para turista:", idTurista);
           
           Swal.fire({
               title: "¿Estás seguro?",
@@ -246,7 +229,7 @@ function removeVisit(idLugar, idTurista) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-          id_Lugar: idLugar,
+          id_Museo: idLugar,
           id_Turista: idTurista
       })
   })

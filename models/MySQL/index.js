@@ -9,6 +9,7 @@ import { MuseoPlanModel } from './museoPlan.js'
 import { DeleteUsuarioModel } from './deleteUsuarioModel.js'
 import { UpdateUsuarioModel } from './UpdateUsuarioModel.js'
 import { MuseoVisitadoModel } from './museoVisitado.js'
+import { QuejaModel } from './queja.js'
 
 export const Modelos = {
   UsuarioTuristaModel,
@@ -21,5 +22,6 @@ export const Modelos = {
   MuseoPlanModel,
   DeleteUsuarioModel,
   UpdateUsuarioModel,
-  MuseoVisitadoModel
+  MuseoVisitadoModel,
+  QuejaModel
 }

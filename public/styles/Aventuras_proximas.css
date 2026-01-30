@@ -248,14 +248,14 @@ body {
 
 /* Estilos para el contenido del modal */
 .modal-content {
-    background-color: #f8f9fa; /* Cambia el color de fondo */
+    background-color: #FCFFE7; /* Cambia el color de fondo */
     border-radius: 15px; /* Esquinas redondeadas */
-    border: 2px solid #D63D6C; /* Borde del modal */
+    border: 2px solid #08979D; /* Borde del modal */
 }
 
 /* Estilos para el encabezado del modal */
 .modal-header {
-    background-color: #D63D6C; /* Cambia el color de fondo del encabezado */
+    background-color: #08979D; /* Cambia el color de fondo del encabezado */
     color: white; /* Cambia el color del texto */
 }
 
@@ -267,7 +267,7 @@ body {
 /* Estilos para los botones del formulario */
 .modal-body .btn-primary {
     width: 100%; /* Botón de ancho completo */
-    background-color: #D57275; /* Cambia el color de fondo del botón */
+    background-color: #65B2C6; /* Cambia el color de fondo del botón */
     border: none; /* Sin borde */
     font-weight: bold;
 }

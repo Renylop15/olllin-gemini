@@ -5,8 +5,8 @@ export const QuejaRouter = (Modelos) => {
   const QuejaRouter = Router()
   const quejaController = new QuejaController(Modelos)
 
-  QuejaRouter.post('/obtenerQuejas', quejaController.obtenerQuejas)
-  QuejaRouter.post('/obtenerQuejaPorId', quejaController.obtenerQuejaPorId)
+  QuejaRouter.post('/obtenerMuseosConSinQuejas', quejaController.obtenerMuseosConSinQuejas)
+  QuejaRouter.post('/obtenerNumQuejasPorMuseo', quejaController.obtenerNumQuejasPorMuseo)
   QuejaRouter.post('/crearQueja', quejaController.crearQueja)
 
   return QuejaRouter

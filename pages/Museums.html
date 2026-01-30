@@ -76,7 +76,117 @@
         </div>  
     </header>
     <main> 
-        <h1 class="titleAP" data-i18n="favorites">Museos</h1>
+        <h1 class="titleAP" data-i18n="museums_list">Museos</h1>
+
+        <div class="museums-controls">
+            <div class="search-box">
+                <input type="text" placeholder="Buscar">
+                <img src="assets/icons/lupaGoogl.png" id="search-box">
+                <img src="assets/icons/filtroIcono.png" alt="Filter" id="filter-icon">
+            </div>
+        </div>
+
+        <div id="filters-expanded" class="filters-expanded">
+            <div id="contenedorMamalonFiltros">
+                <div>
+                    <b>Alcaldía</b>
+                    <div id="recommendedFilters">
+                        <div>
+                            <input type="checkbox" id="filter1" class="checkbox-button" value="museum">
+                            <label for="filter1">Álvaro Obregón</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="filter2" class="checkbox-button" value="museum">
+                            <label for="filter2">Azcapotzalco</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="filter3" class="checkbox-button" value="park">
+                            <label for="filter3">Benito Juarez</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="filter4" class="checkbox-button" value="restaurant">
+                            <label for="filter5">Coyoacán</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="filter5" class="checkbox-button" value="museum">
+                            <label for="filter5">Cuajimalpa de Morelos</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="filter6" class="checkbox-button" value="museum">
+                            <label for="filter6">Cuauhtémoc</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="filter7" class="checkbox-button" value="park">
+                            <label for="filter7">Gustavo A. Madero</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="filter8" class="checkbox-button" value="restaurant">
+                            <label for="filter8">Iztacalco</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="filter9" class="checkbox-button" value="museum">
+                            <label for="filter9">Iztapalapa</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="filter10" class="checkbox-button" value="museum">
+                            <label for="filter10">Miguel Hidalgo</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="filter11" class="checkbox-button" value="park">
+                            <label for="filter11">Milpa Alta</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="filter12" class="checkbox-button" value="restaurant">
+                            <label for="filter12">Tláhuac</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="filter13" class="checkbox-button" value="museum">
+                            <label for="filter13">Tlalpan</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="filter14" class="checkbox-button" value="park">
+                            <label for="filter14">Venustiano Carranza</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="filter15" class="checkbox-button" value="museum">
+                            <label for="filter15">Xochimilco</label>
+                        </div>
+                </div>
+                <div>
+                    <b data-i18n="more_filters">Filtros avanzados</b>
+                    <div id="moreFilters">
+                        <div>
+                            <input type="checkbox" id="filter1" class="checkbox-button" value="accounting">
+                            <label for="filter1">Entrada gratuita</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" id="filter6" class="checkbox-button" value="atm">
+                            <label for="filter6">Ofrece servicios</label>
+                        </div>
+                </div>
+            </div>
+                </div>
+            </div>
+            <div id="filtersSummit">
+                <button type="button" id="filterSend" class="filtersSummit">Aplicar filtros</button>
+                <button type="button" id="filterErase" class="filtersSummit">Borrar filtros</button>
+            </div>
+        </div>
+
+<div id="viewMoreCard" class="viewMoreCard hidden">
+  <div class="vm-card">
+
+    <div class="vm-header">
+      <h2 id="vm-nombre"></h2>
+      <img id="vm-image" src="" alt="Imagen del museo">
+      <img id="vm-image2" src="" alt="Imagen del museo">
+      <button id="vm-cerrar">✕</button>
+    </div>
+
+    <div class="vm-body" id="vm-body"></div>
+
+  </div>
+</div>
 
         <div id="museodes">
             <!-- Las tarjetas de lugares favoritos se insertarán aquí mediante JavaScript -->

@@ -39,26 +39,52 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
     });
+
+       function isValidPassword(password) {
+        const minLength = 8;
+        const hasUpperCase = /[A-Z]/.test(password);
+        const hasLowerCase = /[a-z]/.test(password);
+        const hasNumber = /\d/.test(password);
+        const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>_\-+=\[\]\\\/]/.test(password);
+
+        return (
+            password.length >= minLength &&
+            hasUpperCase &&
+            hasLowerCase &&
+            hasNumber &&
+            hasSpecialChar
+        );
+    }
   
     function validateForm() {
-        if (password.value.trim() === '') {
-            showAlert('La nueva contraseña no ha sido llenada');
+                if (password.value === '') {
+            showAlert('La contraseña no ha sido llenada', 'error');
+            highlightInvalidField(password);
+            return false;
+        }
+
+        if (!isValidPassword(password.value)) {
+            showAlert(
+                'La contraseña debe tener al menos 8 caracteres, incluir mayúsculas, minúsculas, números y un carácter especial',
+                'error'
+            );
             highlightInvalidField(password);
             return false;
         } else {
             removeHighlight(password);
         }
-  
-        if (passwordRE.value.trim() === '') {
-            showAlert('Confirma tu contraseña');
+
+        // Confirmar contraseña
+        if (passwordRE.value === '') {
+            showAlert('Confirma tu contraseña', 'error');
             highlightInvalidField(passwordRE);
             return false;
         } else {
             removeHighlight(passwordRE);
         }
-  
+
         if (password.value !== passwordRE.value) {
-            showAlert('Las contraseñas no coinciden.');
+            showAlert('Las contraseñas no coinciden', 'error');
             highlightInvalidField(password);
             highlightInvalidField(passwordRE);
             return false;
