@@ -54,6 +54,7 @@ export const crearApp = (Modelos) => {
   app.get('/registrarAdmin', soloPublico, (req, res) => res.sendFile(__dirname + '/pages/Admin/registro_Admin.html'))
   app.get('/admin', soloAdmin, (req, res) => res.sendFile(__dirname + '/pages/admin/admin.html'))
   app.get('/inicio', soloAdmin, (req, res) => res.sendFile(__dirname + '/pages/inicio.html'))
+  app.get('/singleRoute', soloAdmin, (req, res) => res.sendFile(__dirname + '/pages/SingleRoute.html'))
   app.get('/experience', soloAdmin, (req, res) => res.sendFile(__dirname + '/pages/Experience.html'))
   app.get('/inicioAdmin', soloAdmin, (req, res) => res.sendFile(__dirname + '/pages/inicioAdmin.html'))
   app.get('/museums', soloAdmin, (req, res) => res.sendFile(__dirname + '/pages/Museums.html'))

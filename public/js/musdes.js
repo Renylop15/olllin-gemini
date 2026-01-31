@@ -275,19 +275,18 @@ async function getVisit(idMuseo, idTurista) {
 function normalizeTime(value) {
   if (value === null || value === undefined) return null;
 
-  // Convertir a string
+  
   value = String(value).trim();
 
-  // Casos inválidos
+  
   if (!value || value.toLowerCase() === 'null') return null;
 
-  // Caso: "9", "10", "5"
+  
   if (/^\d{1,2}$/.test(value)) {
     const h = value.padStart(2, '0');
     return `${h}:00`;
   }
 
-  // Caso: "9:5", "9:05"
   if (/^\d{1,2}:\d{1,2}$/.test(value)) {
     let [h, m] = value.split(':');
     h = h.padStart(2, '0');
@@ -295,7 +294,6 @@ function normalizeTime(value) {
     return `${h}:${m}`;
   }
 
-  // Caso válido: "09:00", "10:30"
   if (/^\d{2}:\d{2}$/.test(value)) {
     return value;
   }
@@ -779,7 +777,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (event.target.id === 'agreIti') {
           const idLugar = event.target.closest('.favorite-card').querySelector('.info-name').getAttribute('data-placeid');
-          window.location.href = `/inicio?placeId=${idLugar}`;
+          window.location.href = `/singleRoute?placeId=${idLugar}`;
       }
 
       if(event.target.id ==='tuBotonFavoritos')
@@ -897,6 +895,5 @@ document.addEventListener("click", (e) => {
         filtersBox.style.display = "none";
     }
 });
-
     displayFavorites(13);
   });

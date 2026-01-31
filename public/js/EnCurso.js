@@ -181,7 +181,7 @@ function sePuedeLlegar(minutosEstimados, horaApertura, horaCierre) {
       puedeLlegar: false,
       suficienteTiempo: false,
       estado: 'SIN_HORARIO',
-      mensaje: '⚠️ El museo no tiene horario disponible para este día.'
+      mensaje: 'El museo no tiene horario disponible para este día.'
     };
   }
   // Calcular la hora estimada de llegada
@@ -202,7 +202,7 @@ function sePuedeLlegar(minutosEstimados, horaApertura, horaCierre) {
       puedeLlegar: false,
       suficienteTiempo: false,
       estado: 'NO_LLEGA',
-      mensaje: '❌ No se puede llegar antes del cierre del museo.'
+      mensaje: 'No se puede llegar antes del cierre del museo.'
     };
   }
 
@@ -216,7 +216,7 @@ function sePuedeLlegar(minutosEstimados, horaApertura, horaCierre) {
         puedeLlegar: true,
         suficienteTiempo: false,
         estado: 'ESPERA_SIN_TIEMPO',
-        mensaje: `⏳ Llegarás antes de que abra el museo y, aunque esperes ${Math.floor(tiempoEsperaMin)} minutos, no habrá al menos 1 hora disponible para la visita.`
+        mensaje: `Llegarás antes de que abra el museo y, aunque esperes ${Math.floor(tiempoEsperaMin)} minutos, no habrá al menos 1 hora disponible para la visita.`
       };
     }
 
@@ -224,7 +224,7 @@ function sePuedeLlegar(minutosEstimados, horaApertura, horaCierre) {
       puedeLlegar: true,
       suficienteTiempo: true,
       estado: 'ESPERA',
-      mensaje: `⏳ Llegarás antes de que abra el museo. Deberás esperar ${Math.floor(tiempoEsperaMin)} minutos para iniciar tu visita.`
+      mensaje: `Llegarás antes de que abra el museo. Deberás esperar ${Math.floor(tiempoEsperaMin)} minutos para iniciar tu visita.`
     };
   }
 
@@ -236,7 +236,7 @@ function sePuedeLlegar(minutosEstimados, horaApertura, horaCierre) {
       puedeLlegar: true,
       suficienteTiempo: false,
       estado: 'POCO_TIEMPO',
-      mensaje: `⚠️ Se puede llegar antes del cierre, pero solo quedarían ${Math.floor(tiempoDisponibleMin)} minutos para recorrer el museo.`
+      mensaje: `Se puede llegar antes del cierre, pero solo quedarían ${Math.floor(tiempoDisponibleMin)} minutos para recorrer el museo.`
     };
   }
 
@@ -244,7 +244,7 @@ function sePuedeLlegar(minutosEstimados, horaApertura, horaCierre) {
     puedeLlegar: true,
     suficienteTiempo: true,
     estado: 'OK',
-    mensaje: '✅ Se puede llegar a tiempo y hay al menos 1 hora disponible para la visita.'
+    mensaje: 'Se puede llegar a tiempo y hay al menos 1 hora disponible para la visita.'
   };
 }
 
@@ -558,6 +558,7 @@ Llegar.addEventListener('click',function onLlegar(){
     showCancelButton: true,
     confirmButtonColor: "#65B2C6",
     cancelButtonColor: "#D63D6C",
+    denyButtonColor: "#D63D6C",
     confirmButtonText: "LLegar",
     cancelButtonText: "Omitir",
     denyButtonText: "Reportar un problema"
@@ -575,10 +576,7 @@ Llegar.addEventListener('click',function onLlegar(){
             input: 'select',
             inputOptions: {
                 HORARIO_CERRADO_INESPERADO: 'Cerrado cuando debía estar abierto',
-                HORARIO_APERTURA_TARDE: 'Abrió más tarde de lo indicado',
                 HORARIO_CIERRE_ANTICIPADO: 'Cerró antes de lo indicado',
-                SIN_BOLETOS: 'No había boletos disponibles',
-                AFORO_LLENO: 'Aforo lleno',
                 EVENTO_ESPECIAL: 'Evento especial / acceso restringido',
                 INFORMACION_DESACTUALIZADA: 'Información incorrecta'
             },
