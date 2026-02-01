@@ -80,7 +80,7 @@
 
         <div class="museums-controls">
             <div class="search-box">
-                <input type="text" placeholder="Buscar">
+                <input type="text" placeholder="Buscar" id="searchMuseoInput"  placeholder="Buscar museo por nombre...">
                 <img src="assets/icons/lupaGoogl.png" id="search-box">
                 <img src="assets/icons/filtroIcono.png" alt="Filter" id="filter-icon">
             </div>
@@ -91,79 +91,102 @@
                 <div>
                     <b>Alcaldía</b>
                     <div id="recommendedFilters">
-                        <div>
-                            <input type="checkbox" id="filter1" class="checkbox-button" value="museum">
-                            <label for="filter1">Álvaro Obregón</label>
-                        </div>
-                        <div>
-                            <input type="checkbox" id="filter2" class="checkbox-button" value="museum">
-                            <label for="filter2">Azcapotzalco</label>
-                        </div>
-                        <div>
-                            <input type="checkbox" id="filter3" class="checkbox-button" value="park">
-                            <label for="filter3">Benito Juarez</label>
-                        </div>
-                        <div>
-                            <input type="checkbox" id="filter4" class="checkbox-button" value="restaurant">
-                            <label for="filter5">Coyoacán</label>
-                        </div>
-                        <div>
-                            <input type="checkbox" id="filter5" class="checkbox-button" value="museum">
-                            <label for="filter5">Cuajimalpa de Morelos</label>
-                        </div>
-                        <div>
-                            <input type="checkbox" id="filter6" class="checkbox-button" value="museum">
-                            <label for="filter6">Cuauhtémoc</label>
-                        </div>
-                        <div>
-                            <input type="checkbox" id="filter7" class="checkbox-button" value="park">
-                            <label for="filter7">Gustavo A. Madero</label>
-                        </div>
-                        <div>
-                            <input type="checkbox" id="filter8" class="checkbox-button" value="restaurant">
-                            <label for="filter8">Iztacalco</label>
-                        </div>
-                        <div>
-                            <input type="checkbox" id="filter9" class="checkbox-button" value="museum">
-                            <label for="filter9">Iztapalapa</label>
-                        </div>
-                        <div>
-                            <input type="checkbox" id="filter10" class="checkbox-button" value="museum">
-                            <label for="filter10">Miguel Hidalgo</label>
-                        </div>
-                        <div>
-                            <input type="checkbox" id="filter11" class="checkbox-button" value="park">
-                            <label for="filter11">Milpa Alta</label>
-                        </div>
-                        <div>
-                            <input type="checkbox" id="filter12" class="checkbox-button" value="restaurant">
-                            <label for="filter12">Tláhuac</label>
-                        </div>
-                        <div>
-                            <input type="checkbox" id="filter13" class="checkbox-button" value="museum">
-                            <label for="filter13">Tlalpan</label>
-                        </div>
-                        <div>
-                            <input type="checkbox" id="filter14" class="checkbox-button" value="park">
-                            <label for="filter14">Venustiano Carranza</label>
-                        </div>
-                        <div>
-                            <input type="checkbox" id="filter15" class="checkbox-button" value="museum">
-                            <label for="filter15">Xochimilco</label>
-                        </div>
-                </div>
+                    <div>
+                        <input type="checkbox" class="alcaldia-checkbox checkbox-button" id="alcaldia-ao" data-alcaldia="Álvaro Obregón"> 
+                        <label for="alcaldia-ao">Álvaro Obregón</label>
+                    </div>
+                    <div>
+                        <input type="checkbox" class="alcaldia-checkbox checkbox-button" id="alcaldia-azc" data-alcaldia="Azcapotzalco"> 
+                        <label for="alcaldia-azc">Azcapotzalco</label>
+                    </div>
+                    <div>
+                        <input type="checkbox" class="alcaldia-checkbox checkbox-button" id="alcaldia-bj" data-alcaldia="Benito Juarez"> 
+                        <label for="alcaldia-bj">Benito Juárez</label>
+                    </div>
+                    <div>
+                        <input type="checkbox" class="alcaldia-checkbox checkbox-button" id="alcaldia-coy" data-alcaldia="Coyoacán"> 
+                        <label for="alcaldia-coy">Coyoacán</label>
+                    </div>
+                    <div>
+                        <input type="checkbox" class="alcaldia-checkbox checkbox-button" id="alcaldia-cm" data-alcaldia="Cuajimalpa de Morelos"> 
+                        <label for="alcaldia-cm">Cuajimalpa de Morelos</label>
+                    </div>
+                    <div>
+                        <input type="checkbox" class="alcaldia-checkbox checkbox-button" id="alcaldia-cua" data-alcaldia="Cuauhtémoc"> 
+                        <label for="alcaldia-cua">Cuauhtémoc</label>
+                    </div>
+                    <div>
+                        <input type="checkbox" class="alcaldia-checkbox checkbox-button" id="alcaldia-gam" data-alcaldia="Gustavo A. Madero"> 
+                        <label for="alcaldia-gam">Gustavo A. Madero</label>
+                    </div>
+                    <div>
+                        <input type="checkbox" class="alcaldia-checkbox checkbox-button" id="alcaldia-izt" data-alcaldia="Iztacalco"> 
+                        <label for="alcaldia-izt">Iztacalco</label>
+                    </div>
+                    <div>
+                        <input type="checkbox" class="alcaldia-checkbox checkbox-button" id="alcaldia-iztapa" data-alcaldia="Iztapalapa"> 
+                        <label for="alcaldia-iztapa">Iztapalapa</label>
+                    </div>
+                    <div>
+                        <input type="checkbox" class="alcaldia-checkbox checkbox-button" id="alcaldia-mh" data-alcaldia="Miguel Hidalgo"> 
+                        <label for="alcaldia-mh">Miguel Hidalgo</label>
+                    </div>
+                    <div>
+                        <input type="checkbox" class="alcaldia-checkbox checkbox-button" id="alcaldia-ma" data-alcaldia="Milpa Alta"> 
+                        <label for="alcaldia-ma">Milpa Alta</label>
+                    </div>
+                    <div>
+                        <input type="checkbox" class="alcaldia-checkbox checkbox-button" id="alcaldia-tl" data-alcaldia="Tláhuac"> 
+                        <label for="alcaldia-tl">Tláhuac</label>
+                    </div>
+                    <div>
+                        <input type="checkbox" class="alcaldia-checkbox checkbox-button" id="alcaldia-tlal" data-alcaldia="Tlalpan"> 
+                        <label for="alcaldia-tlal">Tlalpan</label>
+                    </div>
+                    <div>
+                        <input type="checkbox" class="alcaldia-checkbox checkbox-button" id="alcaldia-vc" data-alcaldia="Venustiano Carranza"> 
+                        <label for="alcaldia-vc">Venustiano Carranza</label>
+                    </div>
+                    <div>
+                        <input type="checkbox" class="alcaldia-checkbox checkbox-button" id="alcaldia-xoc" data-alcaldia="Xochimilco"> 
+                        <label for="alcaldia-xoc">Xochimilco</label>
+                    </div>
+                    </div>
+
                 <div>
                     <b data-i18n="more_filters">Filtros avanzados</b>
                     <div id="moreFilters">
-                        <div>
-                            <input type="checkbox" id="filter1" class="checkbox-button" value="accounting">
-                            <label for="filter1">Entrada gratuita</label>
-                        </div>
-                        <div>
-                            <input type="checkbox" id="filter6" class="checkbox-button" value="atm">
-                            <label for="filter6">Ofrece servicios</label>
-                        </div>
-                </div>
+
+                    <div>
+                        <input type="checkbox" id="filterAlwaysFree" class="checkbox-button">
+                        <label for="filterAlwaysFree">Siempre gratis</label>
+                    </div>
+
+                    <div>
+                        <input type="checkbox" id="filterHasServices" class="checkbox-button">
+                        <label for="filterHasServices">Tienen servicios</label>
+                    </div>
+
+                    <div>
+                        <input type="checkbox" id="filterHasDiscounts" class="checkbox-button">
+                        <label for="filterHasDiscounts">Cuenta con descuentos</label>
+                    </div>
+
+                    <div>
+                        <input type="checkbox" id="filter-abierto-ahora" class="checkbox-button">
+                        <label for="filter-abierto-ahora">Abiertos ahora</label>
+                    </div>
+
+                    <div>
+                        <input type="checkbox" id="filter-abre-hoy" class="checkbox-button">
+                        <label for="filter-abre-hoy">Abre hoy</label>
+                    </div>
+
+                    <div>
+                        <input type="number" id="filter-precio-max" placeholder="Precio máximo ($)">
+                    </div>
+
+                    </div>
             </div>
                 </div>
             </div>

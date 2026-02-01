@@ -505,45 +505,320 @@ async function displayFavorites() {
       museumContainer.innerHTML += createMuseumCard(placeInfo);
     }
 }*/
-async function displayFavorites(maxMuseos = Infinity) {
-    const favoritePlaces = await fetchPlaces();
-    favoritePlaces.sort((a, b) => {
-  return getMuseumPriority(a) - getMuseumPriority(b);
+let ALL_MUSEOS = [];
+let CURRENT_RENDER_TOKEN = 0;
+
+let CURRENT_NAME_FILTER = '';
+
+let CURRENT_ALCALDIAS = new Set();
+
+let FILTER_ABRE_HOY = false;
+let FILTER_ABIERTO_AHORA = false;
+
+let FILTER_ALWAYS_FREE = false;
+let FILTER_HAS_DISCOUNT = false;
+let FILTER_HAS_SERVICES = false;
+
+let FILTER_PRECIO_MAX = null;
+
+
+function normalizeText(text) {
+    return text
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, '') // quitar acentos
+        .trim();
+}
+
+function applyAllFilters() {
+    let result = [...ALL_MUSEOS];
+
+    // 🔎 Filtro por nombre
+    const search = CURRENT_NAME_FILTER.toLowerCase().trim();
+    if (search) {
+        const nameFiltered = result.filter(m =>
+            m.NombreMuseo &&
+            m.NombreMuseo.toLowerCase().includes(search)
+        );
+
+        
+        if (nameFiltered.length > 0) {
+            result = nameFiltered;
+        }
+    }
+
+    
+    if (CURRENT_ALCALDIAS.size > 0) {
+        result = result.filter(m =>
+            m.Municipio &&
+            CURRENT_ALCALDIAS.has(normalizeText(m.Municipio))
+        );
+    }
+
+      // Abre hoy
+  if (FILTER_ABRE_HOY) {
+    result = result.filter(abreHoy);
+  }
+
+  // Abierto ahora
+  if (FILTER_ABIERTO_AHORA) {
+    result = result.filter(m => getHorarioEstado(m).status === 'open');
+  }
+
+  // Gratis
+  if (FILTER_ALWAYS_FREE) {
+    result = result.filter(m => isAlwaysFree(m));
+  }
+
+  if (FILTER_HAS_DISCOUNT) {
+    result = result.filter(m => hasDiscount(m));
+  }
+
+  if (FILTER_HAS_SERVICES) {
+    result = result.filter(m => hasServices(m));
+  }
+
+  // Precio máximo
+  if (FILTER_PRECIO_MAX != null) {
+    result = result.filter(m => {
+      const p = getPrecioEstimado(m);
+      return p === null || p <= FILTER_PRECIO_MAX;
     });
+  }
+
+    // Render final
+    displayFavorites(100, result);
+}
+
+document.getElementById('filterSend').addEventListener('click', () => {
+  CURRENT_ALCALDIAS.clear();
+
+  // Alcaldías
+  document.querySelectorAll('.alcaldia-checkbox:checked')
+    .forEach(cb => {
+      CURRENT_ALCALDIAS.add(normalizeText(cb.dataset.alcaldia));
+    });
+
+  // Filtros avanzados
+      FILTER_ALWAYS_FREE = document.getElementById('filterAlwaysFree')?.checked || false;
+  FILTER_HAS_DISCOUNT = document.getElementById('filterHasDiscount')?.checked || false;
+  FILTER_HAS_SERVICES = document.getElementById('filterHasServices')?.checked || false;
+  FILTER_ABIERTO_AHORA = document.getElementById('filter-abierto-ahora')?.checked || false;
+  FILTER_ABRE_HOY = document.getElementById('filter-abre-hoy')?.checked || false;
+
+  const precioVal = document.getElementById('filter-precio-max')?.value;
+  FILTER_PRECIO_MAX = precioVal ? parseInt(precioVal) : null;
+
+  applyAllFilters();
+});
+
+
+
+document.getElementById('filterErase').addEventListener('click', () => {
+  CURRENT_ALCALDIAS.clear();
+  CURRENT_NAME_FILTER = '';
+
+  FILTER_ALWAYS_FREE = false;
+FILTER_HAS_DISCOUNT = false;
+FILTER_HAS_SERVICES = false;
+  FILTER_ABIERTO_AHORA = false;
+  FILTER_ABRE_HOY = false;
+  FILTER_PRECIO_MAX = null;
+
+  // Limpiar checkboxes
+  document.querySelectorAll('.alcaldia-checkbox')
+    .forEach(cb => cb.checked = false);
+
+  
+  document.getElementById('filterAlwaysFree').checked = false;
+  document.getElementById('filterHasDiscount').checked = false;
+  document.getElementById('filterHasServices').checked = false;
+  document.getElementById('filter-abierto-ahora').checked = false;
+  document.getElementById('filter-abre-hoy').checked = false;
+  document.getElementById('filter-precio-max').value = '';
+
+  const searchInput = document.getElementById('searchMuseoInput');
+  if (searchInput) searchInput.value = '';
+
+  applyAllFilters();
+});
+
+
+
+async function displayFavorites(maxMuseos = Infinity, filteredList = null) {
+    const renderToken = ++CURRENT_RENDER_TOKEN;
+
+    const favoritePlaces = filteredList || await fetchPlaces();
+
+    // Guardar solo una vez
+    if (!filteredList) {
+        ALL_MUSEOS = favoritePlaces;
+    }
+
+    // Ordenar por prioridad (abierto, antes, cerrado)
+    favoritePlaces.sort((a, b) => {
+        return getMuseumPriority(a) - getMuseumPriority(b);
+    });
+
     const museumContainer = document.getElementById('museodes');
     museumContainer.innerHTML = '';
-  
+
     let count = 0;
-  
+    const renderedIds = new Set(); // 🛑 evitar duplicados
+
     for (const place of favoritePlaces) {
-      if (count >= maxMuseos) break;
-  
-      let placeInfo = null;
-      const storedId = place["ID MUSEO"];
-      const storedName = place["NombreMuseo"];
-  
-      try {
-        placeInfo = await getInfo(storedId);
-      } catch (e) {
-        if (e.message.includes('NOT_FOUND')) {
-          try {
-            placeInfo = await getInfoByName(storedName);
-          } catch (e2) {
-            console.warn(`No se encontró info para "${storedName}", lo ignoramos.`);
-            continue;
-          }
-        } else {
-          console.error(`Error inesperado en getInfo(${storedId}):`, e);
-          continue;
+
+        // ⛔ Si ya hay un render nuevo, abortar este
+        if (renderToken !== CURRENT_RENDER_TOKEN) {
+            console.log('Render cancelado (hay uno más nuevo)');
+            return;
         }
-      }
-      const cardHTML = await createMuseumCard(placeInfo, place);
-      museumContainer.innerHTML += cardHTML;
-      count++;
+
+        if (count >= maxMuseos) break;
+
+        const storedId = place["ID MUSEO"];
+
+        // 🛑 Evitar duplicados por ID
+        if (renderedIds.has(storedId)) {
+            continue;
+        }
+        renderedIds.add(storedId);
+
+        let placeInfo = null;
+        const storedName = place["NombreMuseo"];
+
+        try {
+            placeInfo = await getInfo(storedId);
+        } catch (e) {
+            if (e.message.includes('NOT_FOUND')) {
+                try {
+                    placeInfo = await getInfoByName(storedName);
+                } catch (e2) {
+                    console.warn(`No se encontró info para "${storedName}", lo ignoramos.`);
+                    continue;
+                }
+            } else {
+                console.error(`Error inesperado en getInfo(${storedId}):`, e);
+                continue;
+            }
+        }
+
+        // ⛔ Checar otra vez antes de pintar
+        if (renderToken !== CURRENT_RENDER_TOKEN) {
+            return;
+        }
+
+        const cardHTML = await createMuseumCard(placeInfo, place);
+
+        if (renderToken !== CURRENT_RENDER_TOKEN) {
+            return;
+        }
+
+        museumContainer.innerHTML += cardHTML;
+        count++;
     }
-  }  
-    
+}
+
+//FIltros Avanzados 
+function abreHoy(museo) {
+  const dayMap = {
+    0: 'Domingo',
+    1: 'Lunes',
+    2: 'Martes',
+    3: 'Miercoles',
+    4: 'Jueves',
+    5: 'Viernes',
+    6: 'Sabado'
+  };
+
+  const today = dayMap[new Date().getDay()];
+  return museo[`HorarioIn_${today}`] && museo[`HorarioOut_${today}`];
+}
+
+function isAlwaysFree(museo) {
+  const hasGeneral =
+    museo.AdmisionGeneral && museo.AdmisionGeneral.length > 0;
+
+  const text = getAllPriceText(museo);
+
+  const hasFreeKeywords =
+    text.includes('gratuit') ||
+    text.includes('libre') ||
+    text.includes('gratis') ||
+    text.includes('acceso gratuito');
+
+  // Regla:
+  // NO tiene admisión general
+  // y puede o no tener texto de gratis
+  return !hasGeneral && (hasFreeKeywords || text.length === 0);
+}
+
+function hasDiscount(museo) {
+  const hasGeneral =
+    museo.AdmisionGeneral && museo.AdmisionGeneral.length > 0;
+
+  if (!hasGeneral) return false; // SIN general NO es descuento
+
+  const text = getAllPriceText(museo);
+
+  const hasFreeOrExceptions =
+    text.includes('gratuit') ||
+    text.includes('libre') ||
+    text.includes('gratis') ||
+    text.includes('domingo') ||
+    text.includes('domingos') ||
+    text.includes('estudiante') ||
+    text.includes('maestro') ||
+    text.includes('docente') ||
+    text.includes('adulto mayor') ||
+    text.includes('tercera edad') ||
+    text.includes('menor') ||
+    text.includes('niño') ||
+    text.includes('descuento');
+
+  return hasFreeOrExceptions;
+}
+
+function getAllPriceText(museo) {
+  return [
+    ...(museo.AdmisionGeneral || []),
+    ...(museo.EntradaGratuita || []),
+    ...(museo.EntradaLibre || []),
+    ...(museo.AccesoGratuito || []),
+    ...(museo.EntradaesGratuita || [])
+  ].join(' ').toLowerCase();
+}
+
+
+function getPrecioEstimado(m) {
+  const textos = [
+    m.EntradaGeneral,
+    m.AdmisionGeneral,
+    m.OtrosCostos
+  ].join(' ').toLowerCase();
+
+  const match = textos.match(/\$?\s*(\d+)/);
+  return match ? parseInt(match[1]) : null;
+}
+
+function abreElDia(m, dia) {
+  return m[`HorarioIn_${dia}`] && m[`HorarioOut_${dia}`];
+}
+
+function hasServices(museo) {
+  return museo.Servicios && museo.Servicios.length > 0;
+}
+
+function buscarMuseosPorNombre(texto) {
+    CURRENT_NAME_FILTER = texto;
+    applyAllFilters();
+}
+
+
   
+document.getElementById('searchMuseoInput').addEventListener('input', (event) => {
+    buscarMuseosPorNombre(event.target.value);
+});
 
 async function displayIninerary() {
     setTimeout(async () => {
