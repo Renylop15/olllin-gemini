@@ -1,15 +1,26 @@
 
-console.log("iniciandodespli");
 
-//FETCH************************************************************************** *//
-// Define la URL de la API para obtener lugares favoritos
+
+
 const API_URL = 'http://localhost:1234/api/lugar/';
 const API_URL1 = 'http://localhost:1234/api/itinerario/obtenerItinerarios';
 const API_URL_CREAR_LUGAR_ITINERARIO = 'http://localhost:1234/api/lugarItinerario/crearLugarItinerario';
 const museosData = {};
-// Función para obtener los lugares favoritos del usuario
+let ALL_MUSEOS = [];
+let CURRENT_RENDER_TOKEN = 0;
+let CURRENT_NAME_FILTER = '';
+let CURRENT_ALCALDIAS = new Set();
+let FILTER_ABRE_HOY = false;
+let FILTER_ABIERTO_AHORA = false;
+let FILTER_ALWAYS_FREE = false;
+let FILTER_HAS_DISCOUNT = false;
+let FILTER_HAS_SERVICES = false;
+let FILTER_PRECIO_MAX = null;
+let USER_LOCATION = null;
+let FILTER_MAX_DISTANCE_KM = null;
+
+// Función para obtener los museos
 async function fetchPlaces() {
-    //console.log("fetchFavoritePlaces llamada con idTurista:", idTurista);
     try {
         const response = await fetch(API_URL, {
             method: 'GET',
@@ -22,10 +33,30 @@ async function fetchPlaces() {
     }
 }
 
+async function initUserLocation() {
+    try{
+        USER_LOCATION = await getUserLocation()
+    }
+    catch(error){
+        console.error("Error obteniendo USER_LOCATION:", error);
+    }
+}
+
+function getDistanceInKm(lat1, lon1, lat2, lon2) {
+    const R = 6371; // Radio de la Tierra en km
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+
+    const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon/2) * Math.sin(dLon/2);
+
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R * c;
+}
+
+// Función para agregar un museo a un plan de visita
 async function addPlaceToItinerary(idPlan, idMuseo, NomLugar) {
-    console.log(idPlan);
-    console.log(idMuseo);
-    console.log(NomLugar);
     try {
         const response = await fetch(API_URL_CREAR_LUGAR_ITINERARIO, {
             method: 'POST',
@@ -40,15 +71,32 @@ async function addPlaceToItinerary(idPlan, idMuseo, NomLugar) {
 
         if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
         const responseData = await response.json();
-        console.log('Lugar añadido al itinerario:', responseData);
 
     } catch (error) {
         console.error('Error al añadir lugar al itinerario:', error);
     }
 }
 
+const getUserLocation = () => {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      reject('Geolocalización no soportada');
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      ({ coords: { latitude, longitude } }) => {
+        resolve({ lat: latitude, lng: longitude });
+      },
+      err => reject(err),
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  });
+};
+
+
+// Función para obtener los planes de visita del usuario
 async function fetchItineraryPlaces(id_Turista) {
-    console.log("fetchItineraryPlaces llamada con idTurista:", id_Turista);
     try {
         const response = await fetch(API_URL1, {
             method: 'POST',
@@ -62,8 +110,8 @@ async function fetchItineraryPlaces(id_Turista) {
     }
 }
 
+// Agrega un museo a la lista de favoritos
 function addFavorite(idMuseo, NomLugar, idTurista) {
-  console.log(idMuseo, NomLugar, idTurista)
     fetch('http://localhost:1234/api/lugarFavorito/crearLugarFavorito', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -75,8 +123,6 @@ function addFavorite(idMuseo, NomLugar, idTurista) {
     })
     .then(response => response.json())
     .then(data => {
-        console.log('Lugar agregado a favoritos:', data);
-  
         Swal.fire({
             title: "Agregado!",
             text: "El lugar ha sido agregado a Favoritos",
@@ -90,8 +136,8 @@ function addFavorite(idMuseo, NomLugar, idTurista) {
     });
   }
 
+  // Agrega un museo a la lista de visitados
   function addVisit(idMuseo, NomLugar, idTurista) {
-      console.log(idMuseo, NomLugar, idTurista)
     fetch('http://localhost:1234/api/lugarVisitado/crearLugarVisitado', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -103,7 +149,6 @@ function addFavorite(idMuseo, NomLugar, idTurista) {
     })
     .then(response => response.json())
     .then(data => {
-        console.log('Lugar agregado a visitados:', data);
   
         Swal.fire({
             title: "Agregado!",
@@ -118,6 +163,7 @@ function addFavorite(idMuseo, NomLugar, idTurista) {
     });
   }
 
+  // Elimina un museo de la lista de favoritos
 function removeFavorite(idLugar, idTurista) {
   fetch('http://localhost:1234/api/lugarFavorito/eliminarLugarFavorito', {
       method: 'POST',
@@ -129,8 +175,6 @@ function removeFavorite(idLugar, idTurista) {
   })
   .then(response => response.json())
   .then(data => {
-      console.log('Lugar eliminado de favoritos:', data);
-
       Swal.fire({
           title: "¡Eliminado!",
           text: "El lugar ha sido borrado de Favoritos",
@@ -144,6 +188,7 @@ function removeFavorite(idLugar, idTurista) {
   });
 }
 
+// Elimina un museo de la lista de visitados
 function removeVisit(idLugar, idTurista) {
     fetch('http://localhost:1234/api/lugarVisitado/eliminarLugarVisitado', {
         method: 'POST',
@@ -155,7 +200,7 @@ function removeVisit(idLugar, idTurista) {
     })
     .then(response => response.json())
     .then(data => {
-        console.log('Lugar eliminado de visitados:', data);
+
         Swal.fire({
             title: "¡Eliminado!",
             text: "El lugar ha sido borrado de Visitados",
@@ -169,44 +214,60 @@ function removeVisit(idLugar, idTurista) {
     });
     }
 
+    // Obtiene información detallada de un museo por su placeId
 async function getInfo(placeId) {
-    console.log("getInfo llamada con place:", placeId);
 
     const { Place } = await google.maps.importLibrary('places');
     const place = new Place({ id: placeId, requestedLanguage: 'es' });
+
     await place.fetchFields({
-      fields: [
-        'displayName',
-        'formattedAddress',
-        'rating',
-        'regularOpeningHours',
-        'internationalPhoneNumber',
-        'reviews',
-        'photos',
-        'types'
-      ]
+        fields: [
+            'displayName',
+            'formattedAddress',
+            'rating',
+            'regularOpeningHours',
+            'internationalPhoneNumber',
+            'reviews',
+            'photos',
+            'types',
+            'location' 
+        ]
     });
+
     const imgWidth = 1000;
     const imgHeight = 1000;
     const photoUrls = place.photos
-      ? place.photos.map(photo =>
-          photo.getURI({ maxHeight: imgHeight, maxWidth: imgWidth })
+        ? place.photos.map(photo =>
+            photo.getURI({ maxHeight: imgHeight, maxWidth: imgWidth })
         )
-      : null;
-    return {
-      name: place.displayName,
-      type: place.types,
-      placeID: place.id,
-      address: place.formattedAddress,
-      rating: place.rating,
-      opening_hours: place.regularOpeningHours?.weekdayDescriptions || null,
-      phone_number: place.internationalPhoneNumber || place.nationalPhoneNumber,
-      reviews: place.reviews?.length ? place.reviews : null,
-      photoUrls,
-      type: place.types
-    };
-  }
+        : null;
 
+
+    const lat = place.location?.lat();
+    const lng = place.location?.lng();
+
+    if (lat === undefined || lng === undefined) {
+        console.warn('No se pudo obtener coordenadas para el lugar:', place);
+    }
+
+    return {
+        name: place.displayName,
+        type: place.types,
+        placeID: place.id,
+        address: place.formattedAddress,
+        rating: place.rating,
+        opening_hours: place.regularOpeningHours?.weekdayText || null,
+        phone_number: place.internationalPhoneNumber || place.nationalPhoneNumber,
+        reviews: place.reviews?.length ? place.reviews : null,
+        photoUrls,
+        coordinates: {
+            lat,
+            lng
+        }
+    };
+}
+
+  // Busca información de un museo por su nombre
   async function getInfoByName(name) {
     const { Place } = await google.maps.importLibrary('places');
     // Solo pedimos el place_id para no sobrecargar la llamada
@@ -219,6 +280,7 @@ async function getInfo(placeId) {
     return getInfo(results[0].place_id);
   }
 
+  // Verifica si un museo es favorito del usuario
 async function getFavorite(idMuseo, idTurista) {
     try {
         const response = await fetch(
@@ -234,7 +296,6 @@ async function getFavorite(idMuseo, idTurista) {
         );
 
         const data = await response.json();
-        console.log('Lugar favorito obtenido:', data);
 
         // Si el backend manda mensaje cuando NO existe
         if (data.message) return null;
@@ -246,6 +307,7 @@ async function getFavorite(idMuseo, idTurista) {
     }
 }
 
+// Verifica si un museo ha sido visitado por el usuario
 async function getVisit(idMuseo, idTurista) {
     try {
         const response = await fetch(
@@ -261,7 +323,6 @@ async function getVisit(idMuseo, idTurista) {
         );
 
         const data = await response.json();
-        console.log('Lugar visitado obtenido:', data);
 
         if (data.message) return null;
 
@@ -272,6 +333,7 @@ async function getVisit(idMuseo, idTurista) {
     }
 }
 
+// Normaliza valores de hora a formato "HH:MM"
 function normalizeTime(value) {
   if (value === null || value === undefined) return null;
 
@@ -301,7 +363,7 @@ function normalizeTime(value) {
   return null;
 }
 
-
+// Obtiene el estado actual del horario (abierto, cerrado, antes de abrir)
 function getHorarioEstado(scheduleInfo) {
   const DAYS_MAP = {
     0: 'Domingo',
@@ -320,7 +382,6 @@ function getHorarioEstado(scheduleInfo) {
   const horarioIn = normalizeTime(scheduleInfo[`HorarioIn_${today}`]);
   const horarioOut = normalizeTime(scheduleInfo[`HorarioOut_${today}`]);
 
-  // ❌ No abre hoy
   if (!horarioIn || !horarioOut) {
     return {
       text: 'Está cerrado por hoy',
@@ -354,6 +415,7 @@ function getHorarioEstado(scheduleInfo) {
   };
 }
 
+// Asigna prioridad para ordenar museos (abiertos primero, luego por abrir, luego cerrados)
 function getMuseumPriority(scheduleInfo) {
   const estado = getHorarioEstado(scheduleInfo);
 
@@ -367,7 +429,7 @@ function getMuseumPriority(scheduleInfo) {
   }
 }
 
-
+// Crea la tarjeta HTML para un museo
 async function createMuseumCard(placeInfo, storedPlace) {
 
     // Parse JSON if necessary
@@ -379,12 +441,6 @@ async function createMuseumCard(placeInfo, storedPlace) {
             return '';
         }
     }
-console.log('DEBUG HORARIOS', {
-  museo: placeInfo.placeID,
-  dia: new Date().getDay(),
-  HorarioIn: storedPlace[`HorarioIn_Lunes`],
-  HorarioOut: storedPlace[`HorarioOut_Lunes`]
-});
 
     // Check for valid object
     if (!placeInfo || typeof placeInfo !== 'object') {
@@ -402,12 +458,8 @@ console.log('DEBUG HORARIOS', {
     const userId = document
         .getElementById("nombreUsuario")
         .getAttribute('data-id-turista');
-    console.log("userId:", userId);
-    console.log("placeInfo.placeID:", placeInfo.placeID);
 const isFavorite = await getFavorite(placeInfo.placeID, userId);
 const isVisited  = await getVisit(placeInfo.placeID, userId);
-    console.log("isFavorite:", isFavorite);
-    console.log("isVisited:", isVisited);
     // Iconos dinámicos
     const favoriteIcon = isFavorite !== null
         ? "assets/icons/favoritosBlancoRosa.png"
@@ -463,7 +515,7 @@ const horarioEstado = getHorarioEstado(storedPlace);
     return card;
 }
 
-
+// Genera el HTML de las estrellas basado en la calificación
 function generateStars(rating) {
     let starsHtml = '';
     for (let i = 0; i < 5; i++) {
@@ -505,35 +557,20 @@ async function displayFavorites() {
       museumContainer.innerHTML += createMuseumCard(placeInfo);
     }
 }*/
-let ALL_MUSEOS = [];
-let CURRENT_RENDER_TOKEN = 0;
 
-let CURRENT_NAME_FILTER = '';
-
-let CURRENT_ALCALDIAS = new Set();
-
-let FILTER_ABRE_HOY = false;
-let FILTER_ABIERTO_AHORA = false;
-
-let FILTER_ALWAYS_FREE = false;
-let FILTER_HAS_DISCOUNT = false;
-let FILTER_HAS_SERVICES = false;
-
-let FILTER_PRECIO_MAX = null;
-
-
+// Normaliza texto para comparaciones
 function normalizeText(text) {
     return text
         .toLowerCase()
         .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, '') // quitar acentos
+        .replace(/[\u0300-\u036f]/g, '')
         .trim();
 }
 
+// Aplica todos los filtros seleccionados
 function applyAllFilters() {
     let result = [...ALL_MUSEOS];
 
-    // 🔎 Filtro por nombre
     const search = CURRENT_NAME_FILTER.toLowerCase().trim();
     if (search) {
         const nameFiltered = result.filter(m =>
@@ -586,10 +623,27 @@ function applyAllFilters() {
     });
   }
 
+  // Distancia máxima
+    if (FILTER_MAX_DISTANCE_KM != null && USER_LOCATION != null) {
+        result = result.filter(m => {
+            if (!m.Latitud || !m.Longitud) return false;
+            const dist = getDistanceInKm(
+                USER_LOCATION.lat,
+                USER_LOCATION.lng,
+                parseFloat(m.Latitud),
+
+                parseFloat(m.Longitud)  
+            );
+            return dist <= FILTER_MAX_DISTANCE_KM;
+        });
+    }
+
+
     // Render final
-    displayFavorites(100, result);
+    displayFavorites(2, result);
 }
 
+//Evento boton aplicar filtros
 document.getElementById('filterSend').addEventListener('click', () => {
   CURRENT_ALCALDIAS.clear();
 
@@ -609,11 +663,13 @@ document.getElementById('filterSend').addEventListener('click', () => {
   const precioVal = document.getElementById('filter-precio-max')?.value;
   FILTER_PRECIO_MAX = precioVal ? parseInt(precioVal) : null;
 
+    const distVal = document.getElementById('filterDistanceKm')?.value;
+    FILTER_MAX_DISTANCE_KM = distVal ? parseInt(distVal) : null;
+
   applyAllFilters();
 });
 
-
-
+//Evento boton borrar filtros
 document.getElementById('filterErase').addEventListener('click', () => {
   CURRENT_ALCALDIAS.clear();
   CURRENT_NAME_FILTER = '';
@@ -640,37 +696,34 @@ FILTER_HAS_SERVICES = false;
   const searchInput = document.getElementById('searchMuseoInput');
   if (searchInput) searchInput.value = '';
 
+  FILTER_MAX_DISTANCE_KM = null;
+const distSelect = document.getElementById('filterDistanceKm');
+    if (distSelect) distSelect.value = '';
+
   applyAllFilters();
 });
 
 
 
+// Función para mostrar los museos en la página
 async function displayFavorites(maxMuseos = Infinity, filteredList = null) {
     const renderToken = ++CURRENT_RENDER_TOKEN;
 
     const favoritePlaces = filteredList || await fetchPlaces();
 
-    // Guardar solo una vez
-    if (!filteredList) {
-        ALL_MUSEOS = favoritePlaces;
-    }
-
     // Ordenar por prioridad (abierto, antes, cerrado)
     favoritePlaces.sort((a, b) => {
         return getMuseumPriority(a) - getMuseumPriority(b);
     });
-
     const museumContainer = document.getElementById('museodes');
     museumContainer.innerHTML = '';
 
     let count = 0;
-    const renderedIds = new Set(); // 🛑 evitar duplicados
+    const renderedIds = new Set(); 
 
     for (const place of favoritePlaces) {
 
-        // ⛔ Si ya hay un render nuevo, abortar este
         if (renderToken !== CURRENT_RENDER_TOKEN) {
-            console.log('Render cancelado (hay uno más nuevo)');
             return;
         }
 
@@ -678,7 +731,6 @@ async function displayFavorites(maxMuseos = Infinity, filteredList = null) {
 
         const storedId = place["ID MUSEO"];
 
-        // 🛑 Evitar duplicados por ID
         if (renderedIds.has(storedId)) {
             continue;
         }
@@ -703,7 +755,7 @@ async function displayFavorites(maxMuseos = Infinity, filteredList = null) {
             }
         }
 
-        // ⛔ Checar otra vez antes de pintar
+
         if (renderToken !== CURRENT_RENDER_TOKEN) {
             return;
         }
@@ -717,9 +769,15 @@ async function displayFavorites(maxMuseos = Infinity, filteredList = null) {
         museumContainer.innerHTML += cardHTML;
         count++;
     }
+
+    if(!filteredList){
+        ALL_MUSEOS = favoritePlaces;
+    }
+
 }
 
-//FIltros Avanzados 
+//Filtros Avanzados 
+// Verifica si el museo abre hoy
 function abreHoy(museo) {
   const dayMap = {
     0: 'Domingo',
@@ -735,6 +793,7 @@ function abreHoy(museo) {
   return museo[`HorarioIn_${today}`] && museo[`HorarioOut_${today}`];
 }
 
+// Verifica si el museo es gratuito
 function isAlwaysFree(museo) {
   const hasGeneral =
     museo.AdmisionGeneral && museo.AdmisionGeneral.length > 0;
@@ -753,6 +812,7 @@ function isAlwaysFree(museo) {
   return !hasGeneral && (hasFreeKeywords || text.length === 0);
 }
 
+// Verifica si el museo tiene descuentos, entradas gratuitas o excepciones
 function hasDiscount(museo) {
   const hasGeneral =
     museo.AdmisionGeneral && museo.AdmisionGeneral.length > 0;
@@ -779,6 +839,7 @@ function hasDiscount(museo) {
   return hasFreeOrExceptions;
 }
 
+// Extrae todo el texto relacionado con precios del museo
 function getAllPriceText(museo) {
   return [
     ...(museo.AdmisionGeneral || []),
@@ -789,7 +850,7 @@ function getAllPriceText(museo) {
   ].join(' ').toLowerCase();
 }
 
-
+// Extrae un precio estimado del museo
 function getPrecioEstimado(m) {
   const textos = [
     m.EntradaGeneral,
@@ -801,21 +862,23 @@ function getPrecioEstimado(m) {
   return match ? parseInt(match[1]) : null;
 }
 
+// Verifica si el museo abre en un día específico
 function abreElDia(m, dia) {
   return m[`HorarioIn_${dia}`] && m[`HorarioOut_${dia}`];
 }
 
+// Verifica si el museo tiene servicios listados
 function hasServices(museo) {
   return museo.Servicios && museo.Servicios.length > 0;
 }
 
+//funcion de busqueda de museos por nombre
 function buscarMuseosPorNombre(texto) {
     CURRENT_NAME_FILTER = texto;
     applyAllFilters();
 }
 
-
-  
+//evento input busqueda de museos por nombre
 document.getElementById('searchMuseoInput').addEventListener('input', (event) => {
     buscarMuseosPorNombre(event.target.value);
 });
@@ -849,15 +912,17 @@ function createItineraryList(itinerario, index) {
     `;
 }
 
+//Mostrar mensaje de exito al agregar museo al plan de visita
 function showDone(nombreLugar, NombreItinerario) {
     Swal.fire({
         icon: "success",
-        title: `¡Se ha agregado ${nombreLugar} a tu aventura ${NombreItinerario}!`, 
+        title: `¡Se ha agregado ${nombreLugar} a tu plan de visita ${NombreItinerario}!`, 
         showConfirmButton: false,
         timer: 1500,
     });
 }
 
+//Agregar seccion al modal de ver mas informacion sobre el museo
 function agregarSeccion(container, titulo, datos) {
 
     const entries = Object.entries(datos)
@@ -893,6 +958,7 @@ document.addEventListener("click", (e) => {
     }
 });
 
+//Abre el modal para ver mas informacion sobre el museo
 function abrirViewMore(museoData, infoLugar) {
     const direccion = infoLugar ? infoLugar.address : "Dirección no disponible";
     const photo = infoLugar && infoLugar.photoUrls && infoLugar.photoUrls.length > 0
@@ -952,8 +1018,6 @@ img2.src = photo2;
     document.getElementById("viewMoreCard").classList.remove("hidden");
 }
 
-
-
 document.addEventListener('DOMContentLoaded', () => {
   const container = document.getElementById('museodes'); // Asegúrate de usar el ID real de tu contenedor
 
@@ -975,7 +1039,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (itinerarioButton) {
                 const idPlan = itinerarioButton.getAttribute('data-id-itinerario');
                 const nombreItinerario = itinerarioButton.getAttribute('data-nombre-itinerario');
-                console.log(idPlan, idMuseo, nombreMuseo)
                 
                 await addPlaceToItinerary(idPlan, idMuseo, nombreMuseo);
                 showDone(nombreMuseo, nombreItinerario);
@@ -995,17 +1058,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const nombreItinerario = document.getElementById('nombreItinerario').value;
         const nombreUsuario = document.getElementById("nombreUsuario");
         const idTurista = nombreUsuario.dataset.idTurista; // Obtener el id del turista
-        console.log("nombreUsuario:", nombreUsuario);
-        console.log("ID del turista:", idTurista);
 
         // Validar que los campos no estén vacíos
         if (!nombreItinerario.trim() || !idTurista.trim()) {
-            console.log("Los campos no pueden estar vacíos");
             return; // Detener la ejecución si alguno de los campos está vacío
         }
 
         if (nombreItinerario.trim().length < 5 || nombreItinerario.trim().length > 15) {
-            console.log("El nombre del itinerario debe tener entre 5 y 15 caracteres.");
             return;
         }
         // Realizar la petición fetch para enviar los datos
@@ -1026,7 +1085,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
         const { id_Plan: idPlan, mensaje } = await res.json();
-        console.log(mensaje, 'Nuevo id_Plan:', idPlan);
 
         // Llamamos a tu función pasando el idPlan recién creado
         await addPlaceToItinerary(idPlan, idMuseo, nombreMuseo);
@@ -1061,7 +1119,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const idTurista = document.getElementById("nombreUsuario").getAttribute('data-id-turista');
         const idLugar = event.target.closest('.favorite-card').querySelector('.info-name').getAttribute('data-placeid');
         const nombreMuseo=event.target.closest('.favorite-card').querySelector('.info-name').textContent.trim();
-        console.log(idTurista, idLugar, nombreMuseo)
         Swal.fire({
             title: "¿Estás seguro?",
             text: "Esta acción agregara este Museo a Favoritos",
@@ -1081,7 +1138,6 @@ document.addEventListener('DOMContentLoaded', () => {
         else {
         const idTurista = document.getElementById("nombreUsuario").getAttribute('data-id-turista');
         const idLugar = event.target.closest('.favorite-card').querySelector('.info-name').getAttribute('data-placeid');
-        console.log(idTurista, idLugar)
         Swal.fire({
             title: "¿Estás seguro?",
             text: "Esta acción eliminará este Museo de Favoritos",
@@ -1105,7 +1161,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const idTurista = document.getElementById("nombreUsuario").getAttribute('data-id-turista');
         const idLugar = event.target.closest('.favorite-card').querySelector('.info-name').getAttribute('data-placeid');
         const nombreMuseo=event.target.closest('.favorite-card').querySelector('.info-name').textContent.trim();
-        console.log(idTurista, idLugar, nombreMuseo)
         Swal.fire({
             title: "¿Estás seguro?",
             text: "Esta acción agregara este Museo a Visitados",
@@ -1125,7 +1180,6 @@ document.addEventListener('DOMContentLoaded', () => {
         else {
             const idTurista = document.getElementById("nombreUsuario").getAttribute('data-id-turista');
             const idLugar = event.target.closest('.favorite-card').querySelector('.info-name').getAttribute('data-placeid');
-            console.log(idTurista, idLugar)
             Swal.fire({
                 title: "¿Estás seguro?",
                 text: "Esta acción eliminará este Museo de Visitados",
@@ -1146,11 +1200,8 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
-
-
-// Inicializar la pantalla de favoritos cuando el DOM esté completamente cargado
+// Inicializar la pantalla de museos cuando el DOM esté completamente cargado
 document.addEventListener('DOMContentLoaded', () => {
-    console.log("DOMContentLoaded, inicializando pantalla de favoritos");
       const filterIcon = document.getElementById("filter-icon");
     const filtersBox = document.getElementById("filters-expanded");
 
@@ -1170,5 +1221,6 @@ document.addEventListener("click", (e) => {
         filtersBox.style.display = "none";
     }
 });
-    displayFavorites(13);
+    displayFavorites(2);
+     initUserLocation();
   });

@@ -11,13 +11,15 @@ export class QuejaModel {
     const [rows] = await connectionMySQL.execute(query, [id_Museo])
     return rows[0]
   }
-    crearQueja = async ({ entrada }) => {
-    const {
-        Tipo_Queja, id_Museo
-    } = entrada
 
-    const query = 'INSERT INTO Queja (Tipo_Queja, id_Museo) VALUES (?, ?)'
-    const [result] = await connectionMySQL.execute(query, [ Tipo_Queja, id_Museo])
-    return { mensaje: 'Queja creada con éxito', id_Queja: result.insertId }
+  static async crearQueja ({ entrada }) {
+    const { Tipo_Queja: tipoQueja, id_Museo: idMuseo } = entrada
+    try{
+      await connectionMySQL.execute('INSERT INTO queja (Tipo_Queja, id_Museo) VALUES (?, ?)', [tipoQueja, idMuseo])
     }
+    catch(error){
+      throw new Error('No se pudo registrar la queja: ', error)
+    }
+    return 'La queja ha sido registrada exitosamente'
+  }
 }

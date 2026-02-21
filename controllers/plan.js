@@ -8,6 +8,11 @@ export class PlanVisitaController {
     res.json(itinerarios)
   }
 
+  obtenerItinerariosFinalizados = async (req, res) => {
+    const itinerarios = await this.planModel.obtenerItinerariosFinalizados(req.body.id_Turista)
+    res.json(itinerarios)
+  }
+
   obtenerItinerarioPorId = async (req, res) => {
     const { id } = req.params
 

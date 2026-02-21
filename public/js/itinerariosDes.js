@@ -81,7 +81,7 @@ async function displayFavorites() {
             itinerariesContainer.innerHTML = `
             <div class="no-favorites-message">
               <p data-i18n="no_plan_museums">No hay planes de visita creados aún.</p>
-              <button data-i18n="add"onclick="location.href='/inicio'">Ir a agregar</button>
+              <button data-i18n="add"onclick="location.href='/museums'">Ir a agregar</button>
             </div>
           `;
         }

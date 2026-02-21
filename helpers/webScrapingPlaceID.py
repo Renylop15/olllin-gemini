@@ -42,14 +42,15 @@ session.mount("https://", adapter)
 # ==============================
 # GOOGLE MAPS
 # ==============================
-gmaps_api_key = 'AIzaSyD-5ZhGtoDmE5jqo4AgQMwuRlUUKReCwBM'
+gmaps_api_key = 'AIzaSyDycASawkSks1RrUx31ptpzVkVdvChygSY'
 PLACE_ID_CACHE = {}
 
-def get_place_id(place_name):
+def get_place_data(place_name):
     if place_name in PLACE_ID_CACHE:
         return PLACE_ID_CACHE[place_name]
 
     try:
+        # Paso 1: Find Place
         resp = session.get(
             'https://maps.googleapis.com/maps/api/place/findplacefromtext/json',
             params={
@@ -62,12 +63,39 @@ def get_place_id(place_name):
         )
         data = resp.json()
         pid = data.get('candidates', [{}])[0].get('place_id')
-        PLACE_ID_CACHE[place_name] = pid
+
+        if not pid:
+            print(f"[WARN] No place_id para {place_name}")
+            return None, None, None
+
+        # Paso 2: Place Details para geometry
+        details = session.get(
+            'https://maps.googleapis.com/maps/api/place/details/json',
+            params={
+                'place_id': pid,
+                'fields': 'geometry',
+                'key': gmaps_api_key
+            },
+            timeout=10
+        ).json()
+        
+        location = details.get('result', {}).get('geometry', {}).get('location', {})
+
+        
+
+        lat = location.get('lat')
+        lng = location.get('lng')
+
+        PLACE_ID_CACHE[place_name] = (pid, lat, lng)
+
         time.sleep(random.uniform(1.2, 2.5))
-        return pid
-    except Exception:
-        print(f"[WARN] Google Maps falló: {place_name}")
-        return None
+
+        return pid, lat, lng
+
+    except Exception as e:
+        print(f"[WARN] Google Maps falló: {place_name} -> {e}")
+        return None, None, None
+
 
 # ==============================
 # BASE DE DATOS
@@ -86,7 +114,9 @@ cursor.execute("""
 CREATE TABLE IF NOT EXISTS museo (
     id_Museo VARCHAR(100),
     Nombre VARCHAR(255) UNIQUE,
-    Informacion_JSON JSON
+    Informacion_JSON JSON,
+    Latitud DOUBLE,
+    Longitud DOUBLE
 ) CHARACTER SET utf8mb4;
 """)
 
@@ -242,12 +272,40 @@ for elem in municipios:
                 'Secciones': secciones
             }
 
-            pid = get_place_id(nombre)
+            pid, lat, lng = get_place_data(nombre)
+
+            try:
+                if lat is not None:
+                    lat = float(lat)
+                if lng is not None:
+                    lng = float(lng)
+
+                
+
+            except Exception as e:
+                print(f"[ERROR] Conversión coords: {e}")
+                lat = None
+                lng = None
+
+            print(f"[DEBUG] Guardando: {nombre} -> PID={pid} lat={lat} lng={lng}")
 
             cursor.execute(
-                "INSERT INTO museo (id_Museo, Nombre, Informacion_JSON) VALUES (%s,%s,%s)",
-                (pid, nombre, json.dumps(info, ensure_ascii=False))
+                """
+                INSERT INTO museo 
+                    (id_Museo, Nombre, Informacion_JSON, Latitud, Longitud)
+                VALUES 
+                    (%s, %s, %s, %s, %s)
+                """,
+                (
+                    pid,
+                    nombre,
+                    json.dumps(info, ensure_ascii=False),
+                    lat if lat is not None else None,
+                    lng if lng is not None else None
+                )
             )
+
+
             conn.commit()
 
             print(f"✔ Guardado: {nombre}")

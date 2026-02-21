@@ -46,6 +46,23 @@ function getTime(originCoords, destCords, mode){
     });
   } 
 
+async function createQueja(TipoQueja, idMuseo) {
+    try {
+        const response = await fetch('http://localhost:1234/api/queja/crearQueja', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ entrada: { 
+                Tipo_Queja: TipoQueja, 
+                id_Museo: idMuseo } })
+        });
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        const data = await response.json();
+        console.log(data.mensaje);
+    } catch (error) {
+        console.error('Error creating queja:', error);
+    }
+}
+
 // Función para obtener los lugares Itinerario del usuario
 async function fetchItineraryPlaces(idPlan) {
     console.log("fetchItineraryPlaces llamada con idItinerario:", idPlan);
@@ -503,7 +520,7 @@ const MostrarValores = async () => {
             }
             
             console.log(lugarInicial['Estado Museo'], lugarInicial['ID'], lugarInfo.coordinates);
-            await ShowDone(lugarInfo.name, lugarInicial['ID'], lugarInfoS && lugarInfoS.name, lugares);
+            await ShowDone(lugarInfo.name, lugarInicial['ID'], lugarInfoS && lugarInfoS.name, lugares, lugarInicial['ID MUSEO']);
             i++;
         } else {
             i++;
@@ -538,10 +555,41 @@ function distanceInMeters(coord1, coord2) {
   return R * c;
 }
 
-async function ShowDone(nombreLugar, IdLugarItinerario, nombreLugarSig, lugares){  
+async function ShowDone(nombreLugar, IdLugarItinerario, nombreLugarSig, lugares, IDMUSEO){  
     return new Promise(async(resolve)=>{
     let Omitir=document.getElementById("btnOmitir");
     let Llegar=document.getElementById("btnLlegar");
+    let Queja=document.getElementById("btnQueja");
+
+    Queja.addEventListener('click', function onQueja() {
+        Queja.removeEventListener('click', onQueja);
+        Swal.fire({
+            title: '¿Qué anomalía encontraste?',
+            input: 'select',
+            inputOptions: {
+                HORARIO_CERRADO_INESPERADO: 'Cerrado cuando debía estar abierto',
+                HORARIO_CIERRE_ANTICIPADO: 'Cerró antes de lo indicado',
+                EVENTO_ESPECIAL: 'Evento especial / acceso restringido',
+                INFORMACION_DESACTUALIZADA: 'Información incorrecta'
+            },
+                inputPlaceholder: 'Selecciona una opción',
+                showCancelButton: true,
+                confirmButtonText: 'Reportar',
+                confirmButtonColor: "#65B2C6",
+                cancelButtonColor: "#D63D6C"
+            }).then(async (result) => {
+            if (result.isConfirmed) {
+                const reporte = result.value;
+                // Aquí puedes enviar el reporte al servidor o manejarlo como necesites
+                console.log(result.value, IDMUSEO);
+                await createQueja(result.value, IDMUSEO);
+                Swal.fire('¡Gracias por tu reporte!', 'Lo revisaremos lo antes posible.', 'success');
+            }
+        });
+    }, { once: true });
+
+
+
     Omitir.addEventListener('click',function onOmitir(){
         Omitir.removeEventListener('click', onOmitir);
         window.location.href="/aventuras_proximas";
@@ -558,10 +606,8 @@ Llegar.addEventListener('click',function onLlegar(){
     showCancelButton: true,
     confirmButtonColor: "#65B2C6",
     cancelButtonColor: "#D63D6C",
-    denyButtonColor: "#D63D6C",
     confirmButtonText: "LLegar",
     cancelButtonText: "Omitir",
-    denyButtonText: "Reportar un problema"
 }).then(async(result) => {
     if (result.isConfirmed) {
         console.time('visit-museum');
@@ -570,33 +616,6 @@ Llegar.addEventListener('click',function onLlegar(){
         console.log(LugarModifiedV);
         resolve();
     }
-    else if(result.isDenied){
-        Swal.fire({
-            title: '¿Qué anomalía encontraste?',
-            input: 'select',
-            inputOptions: {
-                HORARIO_CERRADO_INESPERADO: 'Cerrado cuando debía estar abierto',
-                HORARIO_CIERRE_ANTICIPADO: 'Cerró antes de lo indicado',
-                EVENTO_ESPECIAL: 'Evento especial / acceso restringido',
-                INFORMACION_DESACTUALIZADA: 'Información incorrecta'
-            },
-                inputPlaceholder: 'Selecciona una opción',
-                showCancelButton: true,
-                confirmButtonText: 'Reportar',
-                confirmButtonColor: "#65B2C6",
-                cancelButtonColor: "#D63D6C"
-            }).then(async (result) => {
-                if (result.isConfirmed) {
-                    await registrarQueja(IdLugarItinerario, result.value);
-
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Anomalía registrada',
-                        text: 'Gracias por ayudar a mejorar la experiencia'
-                    });
-                }
-            });
-        }
     else {
         Swal.fire({
             icon: "info",
@@ -734,8 +753,6 @@ else{
 }, { once: true });
 });
 }
-
-
 
 function eliminarCookie(cookieName) {
     document.cookie = cookieName + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';

@@ -7,6 +7,12 @@ export class PlanModel {
     return planes
   }
 
+  static async obtenerItinerariosFinalizados (idTurista) {
+    const [planes] = await connectionMySQL.query('select id_Plan as ID, usuario_turista.Nombre as Turista, plan_visita.Nombre, plan_visita.Duracion, plan_visita.fecha_Creacion,  plan_visita.Estado from plan_visita INNER JOIN usuario_turista ON plan_visita.id_Turista = usuario_turista.id where plan_visita.id_Turista = ? AND plan_visita.Estado = "F"', [idTurista])
+
+    return planes
+  }
+
   static async obtenerItinerarioPorId (idPlan) {
     const [plan] = await connectionMySQL.query('select * from plan_visita where id_Plan = ?;', [idPlan])
     if (plan.length === 0) return false

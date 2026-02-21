@@ -77,18 +77,31 @@
             </div>
         </div>  
     </header>
-    <main> 
-        <h1 class="titleAP" data-i18n="plans">Aventuras</h1>
-        <div class="CPAP">
-            <div class="cointainerAPcards" id="containerItinerarios">
-<!-- Las tarjetas de itinerarios se insertarán aquí -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
+       
+<section class="flex flex-col gap-6">
+
+        <div class="p-6">
+            <div class="bg-mauve-900 rounded-xl overflow-hidden shadow-lg border border-mauve-400 p-4">
+                <h1 class="titleAP" data-i18n="plans">Aventuras</h1>
             </div>
-        </div>
+            </div>
+
+            <div id="containerItinerarios"
+                class="flex snap-x snap-mandatory lg:flex-col gap-6 p-6
+                overflow-x-auto lg:overflow-x-visible
+                overflow-y-hidden lg:overflow-y-auto
+                scroll-smooth scrollbar-thin scrollbar-thumb-red-700 scrollbar-track-red-900 scrollbar-hide hover:scrollbar-default">
+                <!-- Las tarjetas de itinerarios se insertarán aquí -->
+            </div>
+        </section>
+
         <div class="create-adventure-container">
             <button data-i18n="create_plan_museums" class="create-adventure-link">Crear nuevo Plan de Visita</button>
         </div>
         
-    
+        
+    </div> 
     </main>
     
     
@@ -165,7 +178,7 @@
             return u().then(()=>d[name])
         };
     })( {
-        key: "AIzaSyD-5ZhGtoDmE5jqo4AgQMwuRlUUKReCwBM",
+        key: "AIzaSyDycASawkSks1RrUx31ptpzVkVdvChygSY",
         version: "weekly",
         libraries: "places",
         loading: "async"

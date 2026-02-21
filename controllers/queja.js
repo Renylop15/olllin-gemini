@@ -17,8 +17,10 @@ export class QuejaController {
   }
 
   crearQueja = async (req, res) => {
-    const { id_Turista, categoria, comentario } = req.body
-    const queja = await this.quejaModel.crearQueja({ entrada: { id_Turista, categoria, comentario } })
-    res.json(queja)
-  }
+  const { entrada } = req.body
+
+  const queja = await this.quejaModel.crearQueja({ entrada })
+
+  res.send({ mensaje: queja })
+}
 }
