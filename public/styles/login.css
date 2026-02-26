@@ -1,0 +1,218 @@
+/* =========================
+   VARIABLES Y RESET
+========================= */
+
+:root{
+    --cpink: #D63D6C;
+    --coral: #D57275;
+    --pale: #D5C2BC;
+    --cgray: #C0CBCD;
+    --cblue: #65B2C6;
+    --cwhite: #EFEDED;
+    --bg: #FCFFE7;
+}
+
+*{
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* =========================
+   FUENTE
+========================= */
+
+@font-face {
+    font-family: "Montserrat";
+    src: url("../assets/fonts/Montserrat-Regular.ttf");
+}
+
+body{
+    font-family: "Montserrat", Arial, Helvetica, sans-serif;
+    background-color: var(--bg);
+
+    /* CENTRADO TOTAL */
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+}
+
+/* =========================
+   CONTENEDORES
+========================= */
+
+.containerlanguages{
+    width: 100%;
+    max-width: 360px;
+    margin-bottom: 20px;
+}
+
+.container{
+    width: 100%;
+    max-width: 360px;
+    background-color: var(--bg);
+    padding: 30px 25px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* =========================
+   SELECTOR DE IDIOMA
+========================= */
+
+.lang-switcher{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+}
+
+#lang-select{
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--cgray);
+}
+
+/* =========================
+   LOGO
+========================= */
+
+.logo{
+    width: 100px;
+    margin: 0 auto 10px auto;
+}
+
+/* =========================
+   TITULO
+========================= */
+
+h1{
+    font-size: 18px;
+    font-weight: normal;
+}
+
+/* =========================
+   FORMULARIO
+========================= */
+
+form{
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Inputs */
+
+input{
+    width: 100%;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid var(--cgray);
+    background-color: var(--cwhite);
+    font-size: 14px;
+}
+
+input:focus{
+    border: 1px solid var(--cblue);
+    outline: none;
+    background-color: #fff;
+}
+
+/* Password container */
+
+.password-container{
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+#password{
+    padding-right: 40px;
+}
+
+/* Ojo mostrar contraseña */
+
+#togglePassword{
+    position: absolute;
+    right: 10px;
+    top: 12px;
+    width: 20px;
+    cursor: pointer;
+}
+
+/* Link recuperación */
+
+#recuperation{
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--cblue);
+    text-decoration: none;
+}
+
+#recuperation:hover{
+    text-decoration: underline;
+}
+
+/* =========================
+   BOTÓN LOGIN
+========================= */
+
+#next{
+    margin-top: 10px;
+    padding: 10px;
+    background-color: var(--cblue);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+#next:hover{
+    background-color: #3b6873;
+}
+
+/* =========================
+   REGISTRO
+========================= */
+
+.registration-containter{
+    margin-top: 20px;
+    font-size: 12px;
+}
+
+.registration-button{
+    margin-top: 8px;
+}
+
+.button-style{
+    display: inline-block;
+    padding: 6px 14px;
+    background-color: var(--cblue);
+    color: white;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.button-style:hover{
+    background-color: #3b6873;
+}
+
+/* =========================
+   RESPONSIVE EXTRA
+========================= */
+
+@media (max-width: 400px){
+    .container{
+        padding: 25px 18px;
+    }
+}

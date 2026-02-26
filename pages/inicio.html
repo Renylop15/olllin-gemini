@@ -14,8 +14,38 @@
     <link rel="stylesheet" href="styles/styleformularioemergente.css">
     <script src="/ARCY-PRUEBAS/admin.js"></script>
     <script src="js/checkbox.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.all.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.min.css">
+    <style>
+    .scrollbar-hide {
+      scrollbar-width: none; /* Firefox */
+    }
+
+    .scrollbar-hide::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+    }
+
+    /* Mostrar scrollbar solo al hacer hover */
+    .hover\\:scrollbar-default:hover {
+    scrollbar-width: auto; /* Firefox */
+    }
+
+    .hover\\:scrollbar-default:hover::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+    }
+
+    .hover\\:scrollbar-default:hover::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.5);
+    border-radius: 4px;
+    }
+
+    .hover\\:scrollbar-default:hover::-webkit-scrollbar-track {
+    background-color: transparent;
+    }
+</style>
 </head>
 <body>
     <header>
@@ -36,10 +66,7 @@
                     </select>
                 </div>
             </div>
-            <!-- Boton trigger de Lupa -->
-            <button type="button" id="btnTriggerSB" class="btn-icon">
-                <img src="assets/icons/lupaGoogl.png" alt="Buscar" class="img-nav">
-            </button>
+
             
         </div>
 
@@ -71,9 +98,6 @@
                     <a href="/perfilTurista" class="btn-sidebar"> 
                         <img src="./assets/icons/engraneIcon.png" class="sidebar-img"> <span data-i18n="account">Cuenta</span>
                     </a>
-                    <a href="/FormularioQuejas" class="btn-sidebar"> 
-                        <img src="./assets/icons/Bandera.png" class="sidebar-img" style="border-radius: 0;"><span data-i18n="send_app_feedback"> Enviar comentarios <br>de la aplicación</span>
-                    </a>
                     <a href="#" class="btn-sidebar" id="cerrarSesion"> 
                         <img src="./assets/icons/cerrarIcono.png" class="sidebar-img"> <span data-i18n="logout">Cerrar Sesión </span>
                     </a>
@@ -83,11 +107,46 @@
         </div>  
     </header>
 
-    <main> 
-        
-        <div id="map"></div>
-   
-        <div class="card" id="card" style="height: 130px !important; bottom: 6% !important;">
+    <main class="min-w-md max-w-full mx-auto px-4 py-8
+    scroll-smooth scrollbar-thin scrollbar-thumb-red-700 scrollbar-track-red-900 scrollbar-hide hover:scrollbar-default">
+
+    <!-- ===== Banner / Carrusel ===== -->
+    <section class="w-full">
+        <div class="relative w-full h-80 lg:h-100 rounded-2xl overflow-hidden shadow-lg">
+
+            <!-- Imagen -->
+            <img src="assets/img/banner1.jpg"
+                 class="w-full h-full object-cover"
+                 alt="Banner">
+
+            <!-- Botón izquierda -->
+            <button class="absolute left-4 top-1/2 -translate-y-1/2 
+                           bg-black/40 hover:bg-black/60 
+                           text-white text-2xl 
+                           px-3 py-1 rounded-full transition">
+                &#10094;
+            </button>
+
+            <!-- Botón derecha -->
+            <button class="absolute right-4 top-1/2 -translate-y-1/2 
+                           bg-black/40 hover:bg-black/60 
+                           text-white text-2xl 
+                           px-3 py-1 rounded-full transition">
+                &#10095;
+            </button>
+
+        </div>
+    </section>
+
+
+    <!-- ===== Contenido principal ===== -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+        <!-- MAPA -->
+        <div class="lg:col-span-2">
+            <div class="w-full h-[500px] rounded-2xl overflow-hidden shadow-lg">
+                <div id="map" class="w-full h-full hover:scale-105 transition cursor-pointer"></div>
+                        <div class="card" id="card" style="height: 130px !important; bottom: 6% !important;">
             <img src="./assets/icons/Flecha pa arriba.PNG" id="ToogleExpandir">
                 <!--Parte del div que se verá al minimizardo-->
                 <!-- <div class="Msg-recomendar"> Te recomendamos...</div> -->
@@ -490,7 +549,51 @@ function showAlert(message) {
                 </div>
             </div>
         </div>
-    </main>
+            </div>
+        </div>
+
+        <!-- RECOMENDACIONES -->
+        <aside class="bg-[#e4dfd6] p-6 rounded-2xl shadow-lg 
+               h-full lg:h-[500px] 
+               flex flex-col">
+
+            <h4 class="text-xl font-semibold">Recomendaciones</h4>
+            <div class="flex snap-x snap-mandatory lg:flex-col gap-6 p-6
+                flex-1
+                
+                overflow-y-auto
+scroll-smooth scrollbar-thin scrollbar-thumb-red-700 scrollbar-track-red-900 
+scrollbar-hide hover:scrollbar-default">
+            <!-- Card 1 -->
+
+            <div class="bg-[#d98f8f] rounded-xl p-3 
+                        hover:scale-105 transition cursor-pointer">
+
+                <img src="assets/img/mna.jpg"
+                     class="w-full h-36 object-cover rounded-lg">
+
+                <h5 class="mt-3 text-sm font-semibold text-center">
+                    Museo Nacional de Antropología
+                </h5>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="bg-[#d98f8f] rounded-xl p-3 
+                        hover:scale-105 transition cursor-pointer">
+
+                <img src="assets/img/bellasartes.jpg"
+                     class="w-full h-36 object-cover rounded-lg">
+
+                <h5 class="mt-3 text-sm font-semibold text-center">
+                    Museo Palacio de Bellas Artes
+                </h5>
+            </div>
+        </div>
+        </aside>
+
+    </section>
+
+</main>
     
     <div id="modalCrearItinerario" class="modal">
         <div class="modal-content">

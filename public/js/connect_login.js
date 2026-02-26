@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', async function () {
             window.location.href = 'inicio.html'
           } else {
             console.log('Credenciales inválidas. Mostrando alerta...')
-            alert('Credenciales inválidas')
+            
           }
         } else {
           console.error('Error en la respuesta del servidor. Código:', response.status)

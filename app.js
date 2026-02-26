@@ -17,6 +17,7 @@ import {LugarVisitadoRouter} from './routes/museoVisitado.js'
 import { DelateRouter } from './routes/deleteUsuarioRoute.js'
 import { UpdateUsuarioRouter } from './routes/UpdateUsuarioRoute.js'
 import {QuejaRouter} from './routes/queja.js'
+import {EventoRouter} from './routes/evento.js'
 // Imports para __dirname
 import path from 'path'
 import { fileURLToPath } from 'url'

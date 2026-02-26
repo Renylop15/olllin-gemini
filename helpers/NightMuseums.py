@@ -37,7 +37,7 @@ for i in range(1, 4):
     soup = BeautifulSoup(response.text, "html.parser")
 
     # Buscar todos los títulos de museos dentro del div con clase "grid-archive"
-    museos = soup.select("div.grid-archive h3.card-overlay_title a")
+    museos = soup.select("div.grid-archive-new h3.card-title a")
 
     # Extraer solo el texto (nombre del museo) y agregarlo a la lista
     for museo in museos:
@@ -45,7 +45,7 @@ for i in range(1, 4):
         if nombre not in nombres_museos:  # Evitar duplicados
             nombres_museos.append(nombre)
 
-cursor.execute("SELECT Nombre_Museo FROM museos")
+cursor.execute("SELECT Nombre_Museo FROM museo")
 museos_bd = [row["Nombre_Museo"] for row in cursor.fetchall()]
 
 museos_guardados = []
