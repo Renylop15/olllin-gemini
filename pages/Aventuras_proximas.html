@@ -7,13 +7,43 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
     <link rel="stylesheet" href="styles/normalize.css">
     <link rel="stylesheet" href="styles/style.css">
+    
     <link rel="stylesheet" href="styles/inicio.css">
     <link rel="stylesheet" href="styles/styles_barra.css">
+    <link rel="stylesheet" href="styles/stylesfav.css">
     <link rel="stylesheet" href="styles/Aventuras_proximas.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.all.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.min.css">
     <script src="ARCY-PRUEBAS/admin.js"></script>
-    
+        <style>
+    .scrollbar-hide {
+      scrollbar-width: none; /* Firefox */
+    }
+
+    .scrollbar-hide::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+    }
+
+    /* Mostrar scrollbar solo al hacer hover */
+    .hover\\:scrollbar-default:hover {
+    scrollbar-width: auto; /* Firefox */
+    }
+
+    .hover\\:scrollbar-default:hover::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+    }
+
+    .hover\\:scrollbar-default:hover::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.5);
+    border-radius: 4px;
+    }
+
+    .hover\\:scrollbar-default:hover::-webkit-scrollbar-track {
+    background-color: transparent;
+    }
+</style>
 </head>
 <body>
     <header>
@@ -48,7 +78,7 @@
                 </div>
                 <div class="sidebar-text">
                     <a href="/museums" class="btn-sidebar"> 
-                        <img src="./assets/icons/itinerarioIcono.png" class="sidebar-img"> <span data-i18n="">Museos</span>
+                        <img src="./assets/icons/itinerarioIcono.png" class="sidebar-img"> <span data-i18n="museums">Museos</span>
                     </a>
                     <a href="/aventuras_proximas" class="btn-sidebar"> 
                         <img src="./assets/icons/itinerarioIcono.png" class="sidebar-img"> <span data-i18n="visit_plans">Planes de Visita</span>
@@ -66,9 +96,6 @@
                     <a href="/perfilTurista" class="btn-sidebar"> 
                         <img src="./assets/icons/engraneIcon.png" class="sidebar-img"> <span data-i18n="account">Cuenta</span>
                     </a>
-                    <a href="/FormularioQuejas" class="btn-sidebar"> 
-                        <img src="./assets/icons/Bandera.png" class="sidebar-img" style="border-radius: 0;"><span data-i18n="send_app_feedback"> Enviar comentarios <br>de la aplicación</span>
-                    </a>
                     <a href="#" class="btn-sidebar" id="cerrarSesion"> 
                         <img src="./assets/icons/cerrarIcono.png" class="sidebar-img"> <span data-i18n="logout">Cerrar Sesión </span>
                     </a>
@@ -77,31 +104,29 @@
             </div>
         </div>  
     </header>
-    <main class="max-w-7xl mx-auto px-4 py-8">
+    <main class="max-w-7xl mx-auto px-4 py-8 items-center scroll-smooth scrollbar-thin scrollbar-thumb-red-700 scrollbar-track-red-900 
+                scrollbar-hide hover:scrollbar-default">
        
-<section class="flex flex-col gap-6">
+    <section class="flex flex-col gap-6 ">
 
         <div class="p-6">
             <div class="bg-mauve-900 rounded-xl overflow-hidden shadow-lg border border-mauve-400 p-4">
                 <h1 class="titleAP" data-i18n="plans">Aventuras</h1>
             </div>
-            </div>
+        </div>
 
             <div id="containerItinerarios"
-                class="flex snap-x snap-mandatory lg:flex-col gap-6 p-6
-                overflow-x-auto lg:overflow-x-visible
-                overflow-y-hidden lg:overflow-y-auto
-                scroll-smooth scrollbar-thin scrollbar-thumb-red-700 scrollbar-track-red-900 scrollbar-hide hover:scrollbar-default">
+                class="scroll-smooth scrollbar-thin scrollbar-thumb-red-700 scrollbar-track-red-900 scrollbar-hide hover:scrollbar-default">
                 <!-- Las tarjetas de itinerarios se insertarán aquí -->
             </div>
-        </section>
 
+    </section>
+        <div id="no-favorites-message" style="display: none;">
+            <p data-i18n="no_plan_museums">No hay planes de visita creados aún.</p>
+        </div>
         <div class="create-adventure-container">
             <button data-i18n="create_plan_museums" class="create-adventure-link">Crear nuevo Plan de Visita</button>
         </div>
-        
-        
-    </div> 
     </main>
     
     
@@ -178,7 +203,7 @@
             return u().then(()=>d[name])
         };
     })( {
-        key: "AIzaSyDycASawkSks1RrUx31ptpzVkVdvChygSY",
+        key: "AIzaSyDooG38M5nHQ27rkwNWU5X-lX-rDjJFQCw",
         version: "weekly",
         libraries: "places",
         loading: "async"

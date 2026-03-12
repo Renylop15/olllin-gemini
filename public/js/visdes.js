@@ -132,7 +132,7 @@ async function getInfo(placeId) {
   
     // HTML generation adjusted to your div structure
 const card = `
-	<div class="visit-card">
+	<div class="visit-card scroll-smooth scrollbar-thin scrollbar-thumb-red-700 scrollbar-track-red-900 scrollbar-hide hover:scrollbar-default">
     	<div class="card-left">
 	        <img src="${placeInfo.photoUrls ? placeInfo.photoUrls[0] : 'assets/icons/Lugarejemplo.PNG'}" alt="Museo"/> 
 		</div>
@@ -206,7 +206,7 @@ async function displayVisit() {
     visitContainer.innerHTML = `
       <div class="no-favorites-message">
         <p data-i18n="no_visited_museums">No hay museos visitados agregados aún.</p>
-        <button data-i18n="add" onclick="location.href='/inicio'">Ir a agregar</button>
+        <button data-i18n="add" onclick="location.href='/museums'">Ir a agregar</button>
       </div>
     `;
   }
@@ -332,7 +332,7 @@ function createItineraryCard(itinerario, index, placeName, photoUrls) {
 
     // Construcción del HTML de la tarjeta
     return `
-    <div class="cardsAP" style="background-color: ${backgroundColor};">
+    <div class="cardsAP scroll-smooth scrollbar-thin scrollbar-thumb-red-700 scrollbar-track-red-900 scrollbar-hide hover:scrollbar-default" style="background-color: ${backgroundColor};">
         <div class="HeaderComplete">
             ${deleteButtonHTML}
             <div class="cardHeader">

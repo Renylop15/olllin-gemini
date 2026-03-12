@@ -8,11 +8,41 @@
     <link rel="stylesheet" href="styles/normalize.css">
     <link rel="stylesheet" href="styles/style.css">
     <link rel="stylesheet" href="styles/inicio.css">
+    <link rel="stylesheet" href="styles/complementInicio.css">
     <link rel="stylesheet" href="styles/stylesfav.css">
     <link rel="stylesheet" href="styles/styles_barra.css">
-    <link rel="stylesheet" href="styles/Aventuras_proximas.css">
+    <link rel="stylesheet" href="styles/Aventuras_finalizadas.css">
     <script src="ARCY-PRUEBAS/admin.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
+        <style>
+    .scrollbar-hide {
+      scrollbar-width: none; /* Firefox */
+    }
+
+    .scrollbar-hide::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+    }
+
+    /* Mostrar scrollbar solo al hacer hover */
+    .hover\\:scrollbar-default:hover {
+    scrollbar-width: auto; /* Firefox */
+    }
+
+    .hover\\:scrollbar-default:hover::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+    }
+
+    .hover\\:scrollbar-default:hover::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.5);
+    border-radius: 4px;
+    }
+
+    .hover\\:scrollbar-default:hover::-webkit-scrollbar-track {
+    background-color: transparent;
+    }
+</style>
 </head>
 <body>
     <header>
@@ -65,9 +95,6 @@
                     <a href="/perfilTurista" class="btn-sidebar"> 
                         <img src="./assets/icons/engraneIcon.png" class="sidebar-img"> <span data-i18n="account">Cuenta</span>
                     </a>
-                    <a href="/FormularioQuejas" class="btn-sidebar"> 
-                        <img src="./assets/icons/Bandera.png" class="sidebar-img" style="border-radius: 0;"><span data-i18n="send_app_feedback"> Enviar comentarios <br>de la aplicación</span>
-                    </a>
                     <a href="#" class="btn-sidebar" id="cerrarSesion"> 
                         <img src="./assets/icons/cerrarIcono.png" class="sidebar-img"> <span data-i18n="logout">Cerrar Sesión </span>
                     </a>
@@ -76,7 +103,7 @@
             </div>
         </div>  
     </header>
-    <main class="max-w-7xl mx-auto px-4 py-8">
+    <main class="max-w-7xl mx-auto px-4 py-8 scroll-smooth scrollbar-thin scrollbar-thumb-red-700 scrollbar-track-red-900 scrollbar-hide hover:scrollbar-default">
     
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
 
@@ -152,7 +179,7 @@
     <script src="js/map.js"></script>
     <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script 
-        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDycASawkSks1RrUx31ptpzVkVdvChygSY&loading=async&callback=InitMap&libraries=places&v=weekly" defer
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDooG38M5nHQ27rkwNWU5X-lX-rDjJFQCw&loading=async&callback=InitMap&libraries=places&v=weekly" defer
     ></script>
 </body>
 </html>

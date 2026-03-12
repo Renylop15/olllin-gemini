@@ -163,3 +163,13 @@
     display: flex;
     align-items: center;
 }
+
+/* Media queries para ajustar la vista en dispositivos móviles */
+@media (max-width: 600px) {
+    .containerItinerarios{
+        width: 100%; /* Asegura que las tarjetas abarquen todo el ancho disponible */
+        margin: 0; /* Elimina cualquier margen exterior */
+        padding: 5px; /* Ajusta el padding interior */
+        box-sizing: border-box; /* Asegura que el padding no aumente el ancho */
+    }
+}

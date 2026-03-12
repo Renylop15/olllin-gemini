@@ -95,20 +95,20 @@ btn-icon{
 .btn-cancel{
     border-radius: 10px;
     border: 0;
-    background-color: var(--cpink);
+    background-color: #08979D;
     color: white;
     padding: 8px;
     width: 45%;
     transition:all 50ms ease;
 }
 .btn-cancel:active{
-    background-color: #b1345b;
+    background-color: #08979D;
 }
 
 .btn-save{
     border-radius: 10px;
     border: 0;
-    background-color: var(--cblue);
+    background-color: #08979D;
     color: white;
     padding: 8px;
     width: 45%;
@@ -268,7 +268,7 @@ transition: 0.5s;
     margin-bottom: 4%;
     padding: 2px 0px 4px 0px;
     outline: none !important;
-    background-color: var(--cpink);
+    background-color: var(--cblue);
     outline: none;
     border: none;
     transition: 0.5s;

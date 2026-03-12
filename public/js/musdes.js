@@ -640,7 +640,7 @@ function applyAllFilters() {
 
 
     // Render final
-    displayFavorites(2, result);
+    displayFavorites(3, result);
 }
 
 //Evento boton aplicar filtros
@@ -1221,6 +1221,6 @@ document.addEventListener("click", (e) => {
         filtersBox.style.display = "none";
     }
 });
-    displayFavorites(2);
+    displayFavorites(3);
      initUserLocation();
   });

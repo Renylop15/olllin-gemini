@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', async function () {
   });
 
   const usuario = await res.json();
-
+  window.usuarioLogueado = usuario;
   const nombreUsuario = document.getElementById("nombreUsuario")
   nombreUsuario.innerHTML = usuario.Nombre  
   nombreUsuario.dataset.idTurista = usuario.id

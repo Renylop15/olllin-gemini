@@ -7,6 +7,7 @@ export const EventoRouter = (Modelos) => {
 
   EventoRouter.post('/obtenerDescripcionEvento', eventoController.obtenerDescripcionEvento)
   EventoRouter.post('/obtenerMuseosPorEvento', eventoController.obtenerMuseosPorEvento)
+  EventoRouter.post('/obtenerEventosConMuseos', eventoController.obtenerEventosConMuseos)
 
   return EventoRouter
 }

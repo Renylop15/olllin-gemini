@@ -41,12 +41,15 @@ export const crearApp = (Modelos) => {
   app.use('/api/lugarItinerario', LugarItinerarioRouter(Modelos))
   app.use('/api/lugarVisitado', LugarVisitadoRouter(Modelos))
   app.use('/api/queja', QuejaRouter(Modelos))
+  app.use('/api/evento', EventoRouter(Modelos))
 
   app.use('/api/deleteUsuario', DelateRouter(Modelos))
   app.use('/api/updateUsuario', UpdateUsuarioRouter(Modelos))
 
   // Rutas del sitio web estático
   app.use(express.static(__dirname + '/public'))
+  // Rutas para las páginas HTML
+  app.use('/images', express.static('public/images'));
   // Pruebas de backend
   app.get('/recuperarContrasena', soloPublico, (req, res) => res.sendFile(__dirname + '/pages/cambiar_contraseña.html'))
   app.get('/', soloPublico, (req, res) => res.sendFile(__dirname + '/pages/login_ES.html'))

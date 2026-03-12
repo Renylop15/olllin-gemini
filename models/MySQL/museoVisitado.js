@@ -62,5 +62,16 @@ static async obtenerNumMuseoMes (idTurista) {
 
     return resultado.Museos_Visitados_Este_Ano;
   } 
-  
+
+  static async recomendarMuseos () {
+    const [museosRecomendados]  = await connectionMySQL.query(`SELECT 
+       museo_visitado.id_Museo,
+       museo.Nombre, 
+       COUNT(*) AS total_visitas 
+       FROM museo_visitado 
+       INNER JOIN museo ON museo_visitado.id_Museo = museo.id_Museo 
+       GROUP BY id_Museo 
+       ORDER BY total_visitas DESC LIMIT 5;`)
+    return museosRecomendados
+  }
 }

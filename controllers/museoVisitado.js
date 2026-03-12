@@ -73,4 +73,11 @@ export class MuseoVisitadoController {
 
     res.json({cantidad})
   }
+
+  recomendarMuseos = async (req, res) => {
+    const museosRecomendados = await this.museoVisitadoModel.recomendarMuseos()
+
+    res.json(museosRecomendados)
+  }
+
 }

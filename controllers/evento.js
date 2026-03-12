@@ -1,15 +1,20 @@
 export class EventoController {
   constructor (Modelos) {
-    this.eventoModel = Modelos.EventoModel
+    this.eventoModel = new Modelos.EventoModel
   }
 
   obtenerDescripcionEvento = async (req, res) => {
-    const eventos = await this.eventoModel.obtenerDescripcionEvento(req.body.id_Evento)
-    res.json(eventos)
+    const eventos = await this.eventoModel.obtenerDescripcionEvento();
+    res.json(eventos);
   }
 
   obtenerMuseosPorEvento = async (req, res) => {
-    const eventos = await this.eventoModel.obtenerMuseosPorEvento(req.body.id_Evento)
-    res.json(eventos)
+    const eventos = await this.eventoModel.obtenerMuseosPorEvento(req.body.id_Evento);
+    res.json(eventos);
+  }
+
+  obtenerEventosConMuseos = async (req, res) => {
+    const eventos = await this.eventoModel.obtenerEventosConMuseos();
+    res.json(eventos);
   }
 }
