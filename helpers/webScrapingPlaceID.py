@@ -42,7 +42,7 @@ session.mount("https://", adapter)
 # ==============================
 # GOOGLE MAPS
 # ==============================
-gmaps_api_key = 'AIzaSyDycASawkSks1RrUx31ptpzVkVdvChygSY'
+gmaps_api_key = 'AIzaSyDooG38M5nHQ27rkwNWU5X-lX-rDjJFQCw'
 PLACE_ID_CACHE = {}
 
 def get_place_data(place_name):
